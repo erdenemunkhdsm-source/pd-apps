@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1C1D21">
+<meta name="apple-mobile-web-app-title" content="Сорил">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231C1D21'/><g transform='translate(17 17) scale(0.66)'><path fill='%23C80000' d='M54.26 0.18A50 50 0 0 0 35.2 97.76L35.2 87.16A40 40 0 0 1 54.26 10.23ZM45.74 99.82A50 50 0 0 0 64.8 2.24L64.8 12.84A40 40 0 0 1 45.74 89.77ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50ZM35.2 50A14.8 14.8 0 1 1 64.8 50A14.8 14.8 0 1 1 35.2 50ZM25 50V90H35.2V50ZM75 50V10H64.8V50Z'/></g></svg>">
+<title>Инженерийн сорил</title>
+<link rel="stylesheet" href="../habea/fonts/fonts.css">
+<style>
+/* VOICE occasion: a professional design exam for PD Solutions engineers, played on a phone
+   IDEA a rugged PD field tablet in a red bumper running two design tools: a switchboard single-line diagram and a CCTV site plan
+   PICTURE the drawings themselves: IEC-coloured busbars whose breakers trip when a choice is wrong, a white floor plan heat-mapped by pixel density
+   COLOUR PD red field and bumper, graphite housing, live cable red-orange, lamp yellow, plan paper white, IEC phase colours on the busbars
+   TYPE Fira Sans Condensed 700 for titles and numbers, Fira Sans for text
+   LAYOUT phone: tablet fills the screen, tabs, level bar, drawing, controls, settings in a bottom sheet; laptop: the same tablet centred on the red field */
+:root{color-scheme:dark;--field:#B30000;--red:#C80000;--case:#1C1D21;--case2:#272930;--case3:#30333B;--edge:#3A3D45;--ink:#F4F4F5;--mut:#A6AAB2;--live:#FF5A3C;--livehi:#FFB4A0;--dead:#565B64;--deadhi:#7C818B;--lamp:#FFD54A;--paper:#FFFFFF;--bad:#FF6B5E;--ok:#7DD58C;--cond:'Fira Sans Condensed','Fira Sans',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.5 'Fira Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.dev{max-width:560px;margin:0 auto;min-height:100%;background:var(--case);padding:12px max(16px,env(safe-area-inset-left,0px)) 16px;display:flex;flex-direction:column;gap:10px}
+@media(min-width:600px){body{padding:28px 16px}.dev{min-height:auto;border-radius:32px;box-shadow:0 0 0 7px #8F0000}}
+.top{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;flex:none;fill:var(--red)}
+.top h1{margin:0;font:700 clamp(19px,5.5vw,26px)/1.05 var(--cond);letter-spacing:-.01em}
+.top p{margin:0;font-size:13px;color:var(--mut)}
+.top>div:not(.tot){flex:1 1 auto}
+.tot{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;font:600 16px 'Fira Sans';white-space:nowrap}
+.tot svg{width:18px;height:18px;flex:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--case2);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 16px 'Fira Sans';cursor:pointer}
+.seg button[aria-selected=true]{background:var(--red);color:#fff}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--case2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.nav:disabled{opacity:.35;cursor:default}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lvl{text-align:center}
+.lvl b{display:flex;justify-content:center;align-items:center;gap:8px;font:700 22px/1.1 var(--cond)}
+.lvl span{font-size:14px;color:var(--mut)}
+.st{display:inline-flex;gap:2px;vertical-align:-2px}
+.st svg{width:16px;height:16px}
+.specs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.spec{padding:2px 10px;border-radius:8px;background:var(--case2);font:600 14px/1.5 var(--cond);color:var(--mut);white-space:nowrap}
+.spec b{color:var(--ink);font-weight:700}
+.board{position:relative;width:100%;justify-self:center;border-radius:18px;background:#121317;padding:6px 4px;user-select:none;-webkit-user-select:none}
+.board svg{display:block;width:100%;height:auto}
+#e-svg{touch-action:manipulation}
+/* single-line diagram */
+.tb{font:700 9.5px var(--cond);fill:var(--mut)}
+.tq{font:700 10px var(--cond);fill:var(--mut)}
+.tq.trip{fill:var(--bad)}
+.lab{font:700 10.5px var(--cond);fill:var(--ink);text-anchor:middle}
+.lab.q{fill:var(--deadhi)}
+.idt{font:700 10.5px var(--cond);fill:var(--mut);text-anchor:middle}
+.kw{font:600 10px var(--cond);fill:var(--deadhi);text-anchor:middle}
+.drop{stroke:var(--deadhi);stroke-width:1.6;fill:none}
+.drop.un{stroke:var(--dead);stroke-dasharray:3 3}
+.pill{fill:#121317;stroke:var(--edge);stroke-width:1}
+.brk{fill:#202227;stroke:var(--deadhi);stroke-width:1.3}
+.ico *{vector-effect:non-scaling-stroke}
+.ico .s{fill:none;stroke:var(--deadhi);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ico .f{fill:var(--deadhi)}
+.ico .g{fill:url(#glow);opacity:0}
+.selcol{fill:#262930}
+.hit{fill:transparent;cursor:pointer}
+.badge circle{fill:#E5383B}.badge text{font:700 9px var(--cond);fill:#fff;text-anchor:middle}
+.run .ok .drop,.run .ok .cab{stroke:var(--live);transition:stroke .25s var(--d)}
+.run .ok .ico .s{stroke:var(--livehi);transition:stroke .25s var(--d)}
+.run .ok .ico .f{fill:var(--livehi);transition:fill .25s var(--d)}
+.run .ok .ico .g{opacity:1;transition:opacity .35s var(--d)}
+.run .heat .drop{stroke:var(--live)}
+.run .heat .cab{stroke:#FFB020;stroke-width:3.2;stroke-dasharray:2 3;animation:heat .5s linear infinite}
+.run .heat .ico .s{stroke:var(--livehi)}
+.run .dim .drop,.run .dim .cab{stroke:#B5573F}
+.run .dim .ico .s{stroke:#C98B6E}
+.run .warn .drop,.run .warn .cab{stroke:var(--live)}
+.run .warn .ico .s{stroke:var(--livehi)}
+.run .trip .brk{stroke:var(--bad);fill:#4A1414}
+.run .trip .up{stroke:var(--live)}
+.badge{opacity:0}.run .badge{opacity:1;transition:opacity .2s var(--d)}
+@keyframes heat{to{stroke-dashoffset:-10}}
+.phs{display:grid;gap:4px}
+.phr{display:grid;grid-template-columns:44px minmax(0,1fr) 76px;align-items:center;gap:8px;font:600 14px var(--cond);color:var(--mut)}
+.phr span:last-child{text-align:right;color:var(--ink)}
+.phr .tr{height:8px;border-radius:4px;background:var(--case2);overflow:hidden}
+.phr .tr i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.p1{background:#9A5B2E}.p2{background:#0B0B0C;box-shadow:0 0 0 1.5px #6B7078}.p3{background:#A3A8AF}
+.sum{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mut);flex-wrap:wrap}
+.sum b{color:var(--ink);font:700 16px var(--cond)}
+.sum b.over{color:var(--bad)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button,.ctl button{min-height:48px;border-radius:12px;border:1px solid var(--edge);background:var(--case2);color:var(--ink);font:600 16px 'Fira Sans';cursor:pointer;padding:4px 6px;line-height:1.2}
+.ctl button{font-size:15px}
+.acts button:disabled,.ctl button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+/* camera */
+.reqs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.req{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--case2);font-size:14px;color:var(--mut);white-space:nowrap}
+.req i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.req b{font:700 14px var(--cond);color:var(--ink)}
+.req.ok{color:#fff;background:#4A1414}.req.ok i{background:var(--live);border-color:var(--live)}
+.plan{background:var(--paper);padding:5px;border-radius:14px;justify-self:center;width:100%;max-width:100%}
+.plan svg{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font:600 13px var(--cond);color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.ctl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.ctl small{display:block;font:500 12px 'Fira Sans';color:var(--mut)}
+.cinfo{margin:0;text-align:center;font-size:14px;color:var(--mut);min-height:21px}
+.cinfo b{color:var(--ink);font-weight:600}
+/* bottom sheet */
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(10,10,12,0);transition:background .18s;display:flex;align-items:flex-end;justify-content:center}
+.sheet.open{background:rgba(10,10,12,.6)}
+.shc{width:min(560px,100%);max-height:86svh;overflow:auto;background:var(--case);border:1px solid var(--edge);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .2s ease-out;overscroll-behavior:contain}
+.sheet.open .shc{transform:none}
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.shh h2{margin:0;flex:1;font:700 21px/1.15 var(--cond)}
+.shh button{width:44px;height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--case2);font-size:22px;cursor:pointer;flex:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:0 0 8px}
+.facts div{background:var(--case2);border-radius:10px;padding:5px 10px}
+.facts dt{font-size:12px;color:var(--mut)}
+.facts dd{margin:0;font:700 17px var(--cond)}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cond{padding:2px 10px;border-radius:8px;background:#3A2418;color:#FFC9A8;font-size:13px}
+.orow{display:grid;gap:4px;margin-top:10px}
+.orow>span{font-size:13px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-width:48px;min-height:44px;flex:1 0 auto;border-radius:10px;border:1px solid var(--edge);background:var(--case2);font:700 16px var(--cond);cursor:pointer;padding:0 8px}
+.opts button[aria-pressed=true]{background:var(--ink);color:#16171A;border-color:var(--ink)}
+.opts button[aria-pressed=true] .dot{box-shadow:0 0 0 1.5px #16171A}
+.edf{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.edf span{flex:1 1 140px;font-size:14px;color:var(--mut)}
+.edf b{color:var(--ink);font:700 16px var(--cond)}
+.edf button{min-height:48px;border-radius:12px;border:1px solid var(--edge);background:var(--case2);font:600 16px 'Fira Sans';padding:0 14px;cursor:pointer}
+.flt{background:#3A1717;border:1px solid #6B2422;border-radius:12px;padding:8px 12px;display:grid;gap:6px;margin-bottom:8px}
+.flt p{margin:0;font-size:14px;line-height:1.4}
+.flt h3{margin:0;font:700 15px var(--cond);color:#FFB4AC}
+.rl{display:grid;gap:8px}
+.rl .it{background:var(--case2);border-radius:12px;padding:8px 12px}
+.rl .it h3{margin:0 0 2px;font:700 16px var(--cond)}
+.rl .it p{margin:0;font-size:14px;line-height:1.4;color:#E4C9C5}
+.ref h3{margin:14px 0 6px;font:700 17px var(--cond)}
+.ref p{margin:0 0 6px;font-size:14px;line-height:1.45;color:#D9DBDF}
+.ref code{font:600 14px var(--cond);color:var(--ink);background:var(--case2);padding:1px 6px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--edge);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}
+td{font:600 15px var(--cond)}
+.cat{display:grid;gap:8px}
+.cat button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--case2);cursor:pointer;min-height:48px}
+.cat button[aria-pressed=true]{border-color:var(--lamp);box-shadow:inset 0 0 0 1px var(--lamp)}
+.cat b{font:700 17px var(--cond)}
+.cat em{font-style:normal;font:700 16px var(--cond);text-align:right}
+.cat small{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.need{background:var(--case2);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mut);margin-bottom:8px}
+.need b{color:var(--ink)}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(12,12,14,.74);display:grid;place-items:center;padding:16px;z-index:9}
+.card{width:min(420px,100%);background:var(--case);border:1px solid var(--edge);border-radius:22px;padding:22px;display:grid;gap:12px;text-align:center}
+.card h2{margin:0;font:700 30px/1.05 var(--cond)}
+.card .big svg{width:40px;height:40px}
+.card p{margin:0;color:var(--mut)}
+.card p b{color:var(--ink)}
+.fact{background:var(--case2);border-radius:14px;padding:12px 14px;text-align:left;font-size:15px;line-height:1.45}
+.fact b{display:block;color:var(--live);margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(92vw,480px);background:#F4F4F5;color:#16171A;padding:10px 16px;border-radius:12px;font:500 15px 'Fira Sans';z-index:10;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="dev">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M54.26 0.18A50 50 0 0 0 35.2 97.76L35.2 87.16A40 40 0 0 1 54.26 10.23ZM45.74 99.82A50 50 0 0 0 64.8 2.24L64.8 12.84A40 40 0 0 1 45.74 89.77ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50ZM35.2 50A14.8 14.8 0 1 1 64.8 50A14.8 14.8 0 1 1 35.2 50ZM25 50V90H35.2V50ZM75 50V10H64.8V50Z"/></svg>
+    <div><h1>Инженерийн сорил</h1><p>PD Solutions</p></div>
+    <div class="tot" id="tot" aria-label="Нийт од"></div>
+  </header>
+  <nav class="seg" role="tablist" aria-label="Тоглоом">
+    <button id="tab-e" role="tab" aria-selected="true" aria-controls="ge">Цахилгааны төсөл</button>
+    <button id="tab-c" role="tab" aria-selected="false" aria-controls="gc">Камерын төсөл</button>
+  </nav>
+
+  <section id="ge" role="tabpanel" aria-labelledby="tab-e" style="display:grid;gap:10px">
+    <div class="bar">
+      <button class="nav" id="e-prev" aria-label="Өмнөх түвшин"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="lvl"><b id="e-title"></b><span id="e-sub"></span></div>
+      <button class="nav" id="e-next" aria-label="Дараагийн түвшин"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="specs" id="e-specs"></div>
+    <div class="board" id="e-board"><svg id="e-svg" role="img" aria-label="Нэг шугамын схем. Хэлхээ дээр дарж тохируулна."></svg></div>
+    <p class="cinfo" id="e-info"></p>
+    <div class="phs" id="e-phs"></div>
+    <div class="sum"><span>Зардал <b id="e-cost"></b></span><span>Шалгалт <b id="e-att"></b></span></div>
+    <div class="acts"><button id="e-ref">Лавлах</button><button id="e-go" class="primary">Асаах</button></div>
+  </section>
+
+  <section id="gc" role="tabpanel" aria-labelledby="tab-c" style="display:grid;gap:10px" hidden>
+    <div class="bar">
+      <button class="nav" id="c-prev" aria-label="Өмнөх түвшин"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="lvl"><b id="c-title"></b><span id="c-sub"></span></div>
+      <button class="nav" id="c-next" aria-label="Дараагийн түвшин"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="reqs" id="c-reqs"></div>
+    <div class="plan" id="c-plan"><svg id="c-svg" role="img" aria-label="Байрны план. Камер байршуулна."></svg></div>
+    <div class="legend" id="c-leg"></div>
+    <p class="cinfo" id="c-info"></p>
+    <div class="ctl" id="c-ctl"></div>
+    <div class="sum"><span>Зардал <b id="c-cost"></b> / <span id="c-bud"></span></span><span>Шалгалт <b id="c-att"></b></span></div>
+    <div class="acts"><button id="c-ref">Лавлах</button><button id="c-go" class="primary">Шалгах</button></div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="shc" role="dialog" aria-modal="true" aria-labelledby="sh-h"><div class="shh"><h2 id="sh-h"></h2><button id="sh-x" aria-label="Хаах">×</button></div><div id="sh-b"></div></div></div>
+
+<div class="modal" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="win-h">
+  <div class="card">
+    <h2 id="win-h"></h2>
+    <div class="big" id="win-st"></div>
+    <p id="win-p"></p>
+    <div class="fact"><b>Мэдлэг</b><span id="win-f"></span></div>
+    <div class="acts"><button id="win-again">Дахин тоглох</button><button id="win-next" class="primary">Дараагийн түвшин</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=(v,d=0)=>{const s=(Math.round(v*10**d)/10**d).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return s[1]?s[0]+','+s[1]:s[0]};
+const tg=v=>num(v)+' ₮';
+const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z" fill="${on?'#FFD54A':'none'}" stroke="${on?'#FFD54A':'#6B7078'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const stars=(n,of=3)=>`<span class="st">${Array.from({length:of},(_,i)=>STAR(i<n)).join('')}</span>`;
+const RAD=180/Math.PI,DEG=Math.PI/180;
+let toastT=0;
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600);};
+
+// ---------------- progress ----------------
+const KEY='pd-eng-game-v2';
+let prog={e:[],c:[]};
+try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.e&&p.c)prog=p;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}};
+
+// ---------------- sheet ----------------
+const SH={on:null};
+function sheet(title,html,on){$('sh-h').textContent=title;$('sh-b').innerHTML=html;SH.on=on||null;const s=$('sheet');s.hidden=false;s.querySelector('.shc').scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')));setTimeout(()=>$('sh-x').focus({preventScroll:true}),60);}
+function closeSheet(){const s=$('sheet');if(s.hidden)return;s.classList.remove('open');SH.on=null;setTimeout(()=>{s.hidden=true;},190);}
+$('sh-x').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')return closeSheet();const b=e.target.closest('[data-k]');if(b&&SH.on)SH.on(b.dataset.k,b.dataset.v,b);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('win').hidden)$('win').hidden=true;else closeSheet();}});
+
+// ======================= ELECTRICAL =======================
+const RHO=0.0225,LAM=0.00008,U0=230,UL=400,SQ3=Math.sqrt(3);
+const SL=[1.5,2.5,4,6,10,16];
+const IZ2={1.5:16.5,2.5:23,4:30,6:38,10:52,16:69},IZ3={1.5:15,2.5:20,4:27,6:34,10:46,16:62};
+const INL=[6,10,16,20,25,32,40,50,63];
+const CUR={B:[3,5],C:[5,10],D:[10,20]};
+const CAB3={1.5:2400,2.5:3600,4:5600,6:8200,10:13500,16:21000},CAB5={1.5:3900,2.5:5800,4:9000,6:13200,10:21800,16:34000};
+const RCDP={1:55000,3:110000};
+const mcb=(ph,In,cv)=>ph===1?(In<=32?12000:18000)+(cv==='D'?10000:0):(In<=32?38000:52000)+(cv==='D'?27000:0);
+const ibOf=c=>c.P*1000/((c.ph===1?U0:SQ3*UL)*c.cos*(c.eff||1));
+const why=c=>c.kind==='ev'?'ЦМ цэнэглэгч':c.kind==='socket'&&!(c.fl||[]).length?'Залгуурын хэлхээ':(c.fl||[]).includes('site')?'Барилгын талбай':(c.fl||[]).includes('wet')?'Нойтон өрөө':(c.fl||[]).includes('out')?'Гадна суурилуулалт':c.kind==='socket'?'Залгуурын хэлхээ':'';
+const needRcd=c=>c.kind==='socket'||c.kind==='ev'||(c.fl||[]).some(f=>f==='wet'||f==='out'||f==='site');
+const vdOf=(c,S)=>{const cs=c.cos,sn=Math.sqrt(1-cs*cs),b=c.ph===1?2:1;return b*(RHO*c.L/S*cs+LAM*c.L*sn)*ibOf(c)/U0*100;};
+const kOf=c=>(c.kg||1)*(c.kt||1);
+function faultsOf(c,s,Ze){
+  const f=[],I=ibOf(c),k=kOf(c),Iz0=(c.ph===1?IZ2:IZ3)[s.S],Iz=Iz0*k;
+  if(s.In<I-1e-9)f.push({c:'ov',m:`Ib = ${num(I,2)} А > In = ${s.In} А. Ачааллын гүйдлээр автомат тасарна.`});
+  if(s.In>Iz+1e-9)f.push({c:'cab',m:k<1?`In = ${s.In} А > Iz×k = ${num(Iz0,1)} × ${num(k,2)} = ${num(Iz,1)} А. Кабель хэт халж, тусгаарлага гэмтэнэ.`:`In = ${s.In} А > Iz = ${num(Iz0,1)} А. Кабель хэт халж, тусгаарлага гэмтэнэ.`});
+  if(c.kind==='socket'&&s.S<2.5)f.push({c:'min',m:'Залгуурын хэлхээнд 2,5 мм²-аас багагүй кабель хэрэглэнэ.'});
+  const lim=c.kind==='light'?3:5,v=vdOf(c,s.S);
+  if(v>lim+1e-9)f.push({c:'vd',m:`ΔU = ${num(v,2)}% > ${lim}%. Хэрэглэгч дээр хүчдэл хэт унана.`});
+  if(c.kind==='motor'){const m=CUR[s.cv][0];if(m*s.In<=(c.st||7)*I)f.push({c:'st',m:`Эхлэх гүйдэл ≈ ${num((c.st||7)*I,0)} А ≥ ${m}×In = ${m*s.In} А (${s.cv} муруй). Мотор асахад автомат тасарна.`});}
+  if(!s.r){const Zs=Ze+2*RHO*c.L/s.S,Ia=U0/Zs,m=CUR[s.cv][1];if(Ia<m*s.In)f.push({c:'zs',m:`Zs = ${num(Zs,2)} Ом, Ia = ${num(Ia,0)} А < ${m}×In = ${m*s.In} А. Газардлагын гэмтлийг 0,4 с-д таслахгүй.`});}
+  if(needRcd(c)&&!s.r)f.push({c:'rcd',m:`${why(c)} тул 30 мА RCD заавал.`});
+  return f;
+}
+const costOf=(c,s)=>(s.S!=null?Math.round(c.L*(c.ph===1?CAB3:CAB5)[s.S]):0)+(s.In!=null?mcb(c.ph,s.In,s.cv||'C'):0)+(s.r?RCDP[c.ph]:0);
+function optOf(c,Ze){let best=Infinity;for(const S of SL)for(const In of INL)for(const cv of 'BCD')for(const r of [false,true]){const s={S,In,cv,r};if(!faultsOf(c,s,Ze).length)best=Math.min(best,costOf(c,s));}return best;}
+// levels: n name, main In, Ze, c circuits {n,k(kind),ph,P,cos,eff,L,st,kg,kt,fl}
+const EL=[
+ {n:'Хувийн сууц',main:25,Ze:0.40,c:[
+  {n:'Гэрэл, 1-р давхар',kind:'light',ph:1,P:0.9,cos:0.95,L:22},
+  {n:'Гэрэл, 2-р давхар',kind:'light',ph:1,P:0.7,cos:0.95,L:34},
+  {n:'Залгуур, зочны өрөө',kind:'socket',ph:1,P:2.2,cos:0.95,L:26},
+  {n:'Залгуур, гал тогоо',kind:'socket',ph:1,P:3.2,cos:0.95,L:16},
+  {n:'Ус халаагч',kind:'heater',ph:1,P:2.0,cos:1.0,L:21,fl:['wet']},
+  {n:'Цахилгаан плитка',kind:'cooker',ph:3,P:7.0,cos:1.0,L:14}]},
+ {n:'Кафе',main:40,Ze:0.35,c:[
+  {n:'Гэрэл, заал',kind:'light',ph:1,P:1.2,cos:0.95,L:28},
+  {n:'Гадна гэрэлтүүлэг',kind:'light',ph:1,P:1.5,cos:0.9,L:52,fl:['out']},
+  {n:'Кофены машин',kind:'socket',ph:1,P:3.6,cos:1.0,L:12},
+  {n:'Залгуур, заал',kind:'socket',ph:1,P:2.5,cos:0.95,L:30},
+  {n:'Аяга угаагч',kind:'heater',ph:3,P:6.5,cos:0.95,L:18,fl:['wet']},
+  {n:'Хөргүүрийн компрессор',kind:'motor',ph:3,P:3.0,cos:0.82,eff:0.86,L:24,st:7},
+  {n:'Агааржуулагч',kind:'ac',ph:1,P:3.5,cos:0.9,L:20}]},
+ {n:'Оффисын давхар',main:50,Ze:0.30,c:[
+  {n:'Гэрэл, нээлттэй оффис',kind:'light',ph:1,P:1.6,cos:0.95,L:38},
+  {n:'Гэрэл, коридор',kind:'light',ph:1,P:0.6,cos:0.95,L:46},
+  {n:'Залгуур, А бүс',kind:'socket',ph:1,P:3.0,cos:0.95,L:34,kg:0.7},
+  {n:'Залгуур, Б бүс',kind:'socket',ph:1,P:3.4,cos:0.95,L:40,kg:0.7},
+  {n:'Залгуур, В бүс',kind:'socket',ph:1,P:3.8,cos:0.95,L:44,kg:0.7},
+  {n:'Серверийн шүүгээ',kind:'it',ph:1,P:3.5,cos:0.95,L:12},
+  {n:'Агааржуулагч 1',kind:'ac',ph:1,P:2.8,cos:0.9,L:26},
+  {n:'Агааржуулагч 2',kind:'ac',ph:1,P:2.8,cos:0.9,L:48},
+  {n:'Цайны өрөөний бойлер',kind:'heater',ph:1,P:2.2,cos:1.0,L:30,fl:['wet']},
+  {n:'Агааржуулалтын сэнс',kind:'motor',ph:3,P:2.2,cos:0.8,eff:0.84,L:58,st:6}]},
+ {n:'Дулааны цэг',main:50,Ze:0.25,c:[
+  {n:'Эргэлтийн насос 1',kind:'motor',ph:3,P:5.5,cos:0.85,eff:0.88,L:14,st:7,kt:0.87},
+  {n:'Эргэлтийн насос 2',kind:'motor',ph:3,P:5.5,cos:0.85,eff:0.88,L:18,st:7,kt:0.87},
+  {n:'Нэмэлт тэжээлийн насос',kind:'motor',ph:3,P:2.2,cos:0.8,eff:0.84,L:62,st:7},
+  {n:'Дренажийн насос',kind:'motor',ph:1,P:0.75,cos:0.78,eff:0.75,L:20,st:6,fl:['wet'],kt:0.87},
+  {n:'Автоматжуулалтын самбар',kind:'it',ph:1,P:0.8,cos:0.9,L:8,kt:0.87},
+  {n:'Гэрэл',kind:'light',ph:1,P:0.5,cos:0.95,L:30},
+  {n:'Залгуур',kind:'socket',ph:1,P:2.0,cos:0.95,L:22,kt:0.87},
+  {n:'Цахилгаан халаагч',kind:'heater',ph:3,P:9.0,cos:1.0,L:10,kt:0.87}]},
+ {n:'Авто зогсоол',main:50,Ze:0.30,c:[
+  {n:'ЦМ цэнэглэгч №1',kind:'ev',ph:1,P:7.2,cos:1.0,L:36,fl:['out']},
+  {n:'ЦМ цэнэглэгч №2',kind:'ev',ph:1,P:7.2,cos:1.0,L:58,fl:['out']},
+  {n:'ЦМ цэнэглэгч 11 кВт',kind:'ev',ph:3,P:11.0,cos:1.0,L:48,fl:['out']},
+  {n:'Гэрлийн шон, А эгнээ',kind:'light',ph:1,P:1.8,cos:0.92,L:64,fl:['out']},
+  {n:'Гэрлийн шон, Б эгнээ',kind:'light',ph:1,P:1.8,cos:0.92,L:92,fl:['out']},
+  {n:'Хаалт',kind:'motor',ph:1,P:0.37,cos:0.75,eff:0.7,L:40,st:5,fl:['out']},
+  {n:'Харуулын байр',kind:'socket',ph:1,P:2.0,cos:0.95,L:30},
+  {n:'Камер, хаалтын самбар',kind:'it',ph:1,P:0.4,cos:0.9,L:40,fl:['out']}]},
+ {n:'Барилгын талбай',main:80,Ze:0.45,c:[
+  {n:'Цамхагт кран (давтамж хувиргууртай)',kind:'motor',ph:3,P:15.0,cos:0.86,eff:0.9,L:45,st:2,fl:['site']},
+  {n:'Бетон зуурагч',kind:'motor',ph:3,P:5.5,cos:0.85,eff:0.88,L:30,st:7,fl:['site']},
+  {n:'Гагнуурын аппарат',kind:'weld',ph:3,P:8.4,cos:0.7,L:25,fl:['site']},
+  {n:'Прожектор, А',kind:'light',ph:1,P:2.0,cos:0.95,L:70,fl:['site']},
+  {n:'Прожектор, Б',kind:'light',ph:1,P:2.0,cos:0.95,L:95,fl:['site']},
+  {n:'Ажлын контейнер',kind:'socket',ph:1,P:3.5,cos:0.95,L:40,fl:['site']},
+  {n:'Контейнерын халаагч',kind:'heater',ph:1,P:3.0,cos:1.0,L:40,fl:['site']},
+  {n:'Гар багаж',kind:'socket',ph:1,P:2.5,cos:0.9,L:50,fl:['site']}]},
+];
+EL.forEach(L=>{L.opt=L.c.reduce((a,c)=>a+optOf(c,L.Ze),0);});
+const EFACT=[
+ 'Залгуурын хэлхээнд 2,5 мм² зэс кабель, 16 А автомат түгээмэл. Ямар ч хэлхээнд Ib ≤ In ≤ Iz нөхцөлийг эхэлж шалгана.',
+ 'Хүчдлийн уналт гэрэлтүүлгийн хэлхээнд 3%, бусад хэрэглэгчид 5%-иас хэтрэхгүй (IEC 60364-5-52, G хавсралт). Урт шугамд огтлолыг уналтаар сонгоно.',
+ 'Олон кабелийг нэг тавиур, хоолойд бүлэглэвэл халалт нэмэгдэж, зөвшөөрөгдөх гүйдэл буурна. Гурван хэлхээ бүлэглэхэд k ≈ 0,70.',
+ 'Мотор шууд залгахад эхлэх гүйдэл нэрлэсэн гүйдлээс 6–8 дахин их. Урт кабельд D муруй газардлагын гэмтлийг хугацаанд нь таслахгүй байж болно.',
+ 'Цахилгаан машины цэнэглэгчийг тусдаа хэлхээгээр, 30 мА RCD-тэй тэжээнэ. Тогтмол гүйдлийн алдагдлыг илрүүлэх A-EV эсвэл B төрлийн хамгаалалт шаардлагатай.',
+ 'Барилгын талбайн 32 А хүртэлх залгуурын хэлхээг 30 мА RCD-ээр хамгаална (IEC 60364-7-704). Түр самбарыг цоожтой, кабелийг механик гэмтлээс хамгаалсан байлгана.'];
+
+let E=null;
+function loadE(i,keep){
+  i=Math.max(0,Math.min(EL.length-1,i));S.ei=i;const L=EL[i];
+  E={i,L,s:keep&&keep.s&&keep.s.length===L.c.length?keep.s:L.c.map(c=>({p:c.ph===3?-1:null,S:null,In:null,cv:null,r:null})),att:keep?keep.att||0:0,res:null,mainF:null,sel:-1};
+  $('e-title').innerHTML=`Түвшин ${i+1} ${stars(prog.e[i]||0)}`;$('e-sub').textContent=`${L.n}, ${L.c.length} хэлхээ`;
+  $('e-prev').disabled=i===0;$('e-next').disabled=i===EL.length-1;
+  $('e-specs').innerHTML=`<span class="spec">Оролт <b>3×${L.main} А</b></span><span class="spec">Ze <b>${num(L.Ze,2)} Ом</b></span><span class="spec">Кабель <b>B2, Cu/PVC</b></span>`;
+  drawE();updE();if(S.g==='e')fit();
+}
+const complete=i=>{const s=E.s[i];return s.p!==null&&s.S!==null&&s.In!==null&&s.cv!==null&&s.r!==null;};
+const ICON={
+ light:'<circle class="g" r="13"/><circle class="s" cy="-2" r="6"/><path class="s" d="M-3 4h6M-2.5 7h5"/>',
+ socket:'<rect class="s" x="-8" y="-8" width="16" height="16" rx="4"/><circle class="f" cx="-3" r="1.6"/><circle class="f" cx="3" r="1.6"/><path class="s" d="M0-8v2.5M0 8V5.5"/>',
+ heater:'<circle class="g" r="12"/><rect class="s" x="-8" y="-7" width="16" height="14" rx="2"/><path class="s" d="M-6 0l2-3 2.5 6 2.5-6 2.5 6 2-3"/>',
+ motor:'<circle class="s" r="8"/><path class="s" d="M-4 4V-4l4 5 4-5v8"/>',
+ cooker:'<circle class="g" r="12"/><rect class="s" x="-8" y="-8" width="16" height="16" rx="2"/><circle class="s" cx="-3.5" cy="-3.5" r="2.2"/><circle class="s" cx="3.5" cy="-3.5" r="2.2"/><circle class="s" cx="-3.5" cy="3.5" r="2.2"/><circle class="s" cx="3.5" cy="3.5" r="2.2"/>',
+ ac:'<rect class="s" x="-9" y="-6" width="18" height="12" rx="2.5"/><path class="s" d="M-6-1h12M-4 3l-1 3M0 3v3M4 3l1 3"/>',
+ it:'<rect class="s" x="-6" y="-9" width="12" height="18" rx="1.5"/><path class="s" d="M-3-5h4M-3-1h4M-3 3h4"/><circle class="f" cx="3.5" cy="-5" r="1"/><circle class="f" cx="3.5" cy="-1" r="1"/><circle class="f" cx="3.5" cy="3" r="1"/>',
+ ev:'<rect class="s" x="-6" y="-9" width="12" height="18" rx="2.5"/><path class="f" d="M1-6l-4 6h3l-1 5 4-6.5h-3z"/>',
+ weld:'<path class="s" d="M-7 7l7-7M2-2l5-5M4 0l3 3M0-4l-3-3"/><circle class="f" cx="1" cy="-1" r="1.6"/>'};
+function stateOf(i){
+  if(!E.res)return'';if(E.mainF.length)return'dead';const f=E.res[i];if(!f)return'';const c=new Set(f.map(x=>x.c));
+  if(c.has('ov')||c.has('st'))return'trip';if(c.has('cab'))return'heat';if(c.has('vd'))return'dim';if(c.size)return'warn';return'ok';
+}
+function drawE(run){
+  const L=E.L,n=L.c.length,W=360,x0=30,cw=(W-x0-2)/n,YB=[18,28,38,48,58],big=cw>=40,fs=big?12.5:11.5,isc=big?1.15:1;
+  let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFD54A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient></defs>`;
+  const qf=E.res&&E.mainF.length;
+  s+=`<text class="tq${qf?' trip':''}" x="${W-2}" y="9" text-anchor="end">QF0 3×${L.main} А${qf?', тасарсан':''}</text>`;
+  [['L1','#9A5B2E'],['L2','#0B0B0C'],['L3','#A3A8AF'],['N','#2F7BEA'],['PE','#3FA34D']].forEach(([t,col],k)=>{const y=YB[k];
+    s+=`<text class="tb" x="0" y="${y+3.2}">${t}</text>`;
+    if(t==='L2')s+=`<line x1="${x0-12}" y1="${y}" x2="${W}" y2="${y}" stroke="#5A5F69" stroke-width="3.4"/>`;
+    s+=`<line x1="${x0-12}" y1="${y}" x2="${W}" y2="${y}" stroke="${col}" stroke-width="2.2"/>`;
+    if(t==='PE')s+=`<line x1="${x0-12}" y1="${y}" x2="${W}" y2="${y}" stroke="#F2D21B" stroke-width="2.2" stroke-dasharray="4 4"/>`;});
+  L.c.forEach((c,i)=>{
+    const cx=x0+cw*(i+.5),st=E.s[i],state=stateOf(i),d=`--d:${run?i*90:0}ms`;
+    s+=`<g class="${state}" style="${d}">`;
+    if(E.sel===i)s+=`<rect class="selcol" x="${cx-cw/2+1}" y="64" width="${cw-2}" height="224" rx="6"/>`;
+    const un=c.ph===1&&st.p===null;
+    if(c.ph===3){s+=`<line class="drop up" x1="${cx}" y1="${YB[0]}" x2="${cx}" y2="78"/>`;[0,1,2].forEach(p=>s+=`<circle cx="${cx}" cy="${YB[p]}" r="2.6" fill="#E9EAEC"/>`);}
+    else if(!un){s+=`<line class="drop up" x1="${cx}" y1="${YB[st.p]}" x2="${cx}" y2="78"/><circle cx="${cx}" cy="${YB[st.p]}" r="2.6" fill="#E9EAEC"/>`;}
+    else s+=`<line class="drop un" x1="${cx}" y1="64" x2="${cx}" y2="78"/>`;
+    s+=`<rect class="brk" x="${cx-7}" y="78" width="14" height="20" rx="2.5"/>`;
+    s+=state==='trip'?`<path d="M${cx-3.5} 95l7-13" stroke="#FF6B5E" stroke-width="1.8"/>`:`<path d="M${cx} 82v12" stroke="${st.In?'#C9CCD1':'#565B64'}" stroke-width="1.8"/>`;
+    s+=`<text class="lab${st.In?'':' q'}" x="${cx}" y="${100+fs+1}" style="font-size:${fs}px">${st.In?(st.cv||'')+st.In:'?'}</text>`;
+    s+=`<line class="drop" x1="${cx}" y1="${104+fs}" x2="${cx}" y2="127"/>`;
+    if(st.r)s+=`<circle cx="${cx}" cy="134" r="7" fill="#202227" stroke="#C9CCD1" stroke-width="1.3"/><text class="lab" x="${cx}" y="138" style="font-size:10px">Δ</text>`;
+    else if(st.r===null)s+=`<circle cx="${cx}" cy="134" r="7" fill="#121317" stroke="#565B64" stroke-width="1.2" stroke-dasharray="2.5 2"/><text class="lab q" x="${cx}" y="137.5" style="font-size:9.5px">?</text>`;
+    else s+=`<line class="drop" x1="${cx}" y1="127" x2="${cx}" y2="141"/>`;
+    s+=`<line class="drop cab${st.S?'':' un'}" x1="${cx}" y1="141" x2="${cx}" y2="214" style="stroke-width:2.6"/>`;
+    const pw=Math.min(cw-4,big?32:26),ph=fs+5;
+    s+=`<rect class="pill" x="${cx-pw/2}" y="${178-ph/2}" width="${pw}" height="${ph}" rx="${ph/2}"/><text class="lab${st.S?'':' q'}" x="${cx}" y="${178+fs*.36}" style="font-size:${fs}px">${st.S?num(st.S,st.S%1?1:0):'?'}</text>`;
+    s+=`<g class="ico" transform="translate(${cx} 232) scale(${isc})">${ICON[c.kind]}</g>`;
+    s+=`<text class="idt" x="${cx}" y="266" style="font-size:${fs}px">Х-${i+1}</text><text class="kw" x="${cx}" y="281" style="font-size:${big?11.5:10}px">${num(c.P,c.P%1?(c.P*10%1?2:1):0)}</text>`;
+    if(E.res&&E.res[i]&&E.res[i].length&&!E.mainF.length)s+=`<g class="badge"><circle cx="${cx+10}" cy="218" r="6.5"/><text x="${cx+10}" y="221.5">${E.res[i].length}</text></g>`;
+    s+=`<rect class="hit" data-i="${i}" x="${cx-cw/2}" y="0" width="${cw}" height="292"><title>Х-${i+1} ${c.n}</title></rect>`;
+    s+=`</g>`;
+  });
+  s+=`<text class="kw" x="0" y="281" style="text-anchor:start;font-size:${big?11.5:10}px">кВт</text>`;
+  const svg=$('e-svg');svg.setAttribute('viewBox','0 0 360 288');svg.classList.remove('run');svg.innerHTML=s;
+  if(E.res)requestAnimationFrame(()=>requestAnimationFrame(()=>svg.classList.add('run')));
+}
+function updE(){
+  const ph=[0,0,0];E.L.c.forEach((c,i)=>{if(c.ph===3){for(let p=0;p<3;p++)ph[p]+=c.P/3;}else if(E.s[i].p!==null)ph[E.s[i].p]+=c.P;});
+  const mx=Math.max(...ph,0.1),col=['#B06A36','#6B7078','#A3A8AF'];
+  $('e-phs').innerHTML=ph.map((v,p)=>`<div class="phr"><span><i class="dot p${p+1}"></i>L${p+1}</span><div class="tr"><i style="width:${v/mx*100}%;background:${col[p]}"></i></div><span>${num(v,2)} кВт</span></div>`).join('');
+  $('e-cost').textContent=tg(E.L.c.reduce((a,c,i)=>a+costOf(c,E.s[i]),0));$('e-att').textContent=E.att;
+  const done=E.L.c.filter((c,i)=>complete(i)).length,n=E.L.c.length;
+  $('e-info').innerHTML=done===0?'Хэлхээ дээр дарж фаз, кабель, автомат, RCD-г сонгоно.':done<n?`<b>${done}/${n}</b> хэлхээ тохируулсан.`:'Бүх хэлхээ бэлэн. Асааж шалгана.';
+}
+// circuit editor
+function factsHTML(c){
+  const F=[['Чадал',num(c.P,2).replace(/,?0+$/,'')+' кВт'],['cos φ',num(c.cos,2)]];
+  if(c.eff)F.push(['η',num(c.eff,2)]);
+  F.push(['Тэжээл',c.ph===1?'1ф, 230 В':'3ф, 400 В'],['Урт',c.L+' м']);
+  if(c.kind==='motor')F.push(['Эхлэх гүйдэл',`${c.st||7} × Ib`]);
+  const cd=[];
+  if((c.fl||[]).includes('wet'))cd.push('Нойтон өрөө');if((c.fl||[]).includes('out'))cd.push('Гадна');if((c.fl||[]).includes('site'))cd.push('Барилгын талбай');
+  if(c.kg)cd.push(`Тавиурт бүлэглэсэн, k = ${num(c.kg,2)}`);if(c.kt)cd.push(`Орчин 40 °C, k = ${num(c.kt,2)}`);
+  if(c.kind==='light')cd.push('Гэрэлтүүлэг, ΔU ≤ 3%');if(c.kind==='ev')cd.push('ЦМ цэнэглэгч');
+  return `<dl class="facts">${F.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`+(cd.length?`<div class="conds">${cd.map(x=>`<span class="cond">${x}</span>`).join('')}</div>`:'');
+}
+const orow=(lab,k,opts,cur)=>`<div class="orow"><span>${lab}</span><div class="opts" data-row="${k}">${opts.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${cur!==null&&String(cur)===String(v)}">${t}</button>`).join('')}</div></div>`;
+function edHTML(i){
+  const c=E.L.c[i],s=E.s[i],r=E.res&&E.res[i];let h='';
+  if(r&&r.length)h+=`<div class="flt"><h3>Өмнөх шалгалтын алдаа</h3>${r.map(x=>`<p>${x.m}</p>`).join('')}</div>`;
+  h+=factsHTML(c);
+  if(c.ph===1)h+=orow('Фаз','p',[0,1,2].map(p=>[p,`<i class="dot p${p+1}"></i>L${p+1}`]),s.p);
+  h+=orow('Кабелийн огтлол, мм²','S',SL.map(v=>[v,num(v,v%1?1:0)]),s.S);
+  h+=orow('Автомат, А','In',INL.map(v=>[v,v]),s.In);
+  h+=orow('Муруй','cv',[['B','B'],['C','C'],['D','D']],s.cv);
+  h+=orow('30 мА RCD','r',[['0','Үгүй'],['1','Тийм']],s.r===null?null:s.r?1:0);
+  h+=`<div class="edf"><span>Хэлхээний өртөг <b id="ed-cost">${tg(costOf(c,s))}</b></span><button data-k="nx">Дараах хэлхээ</button><button class="primary" data-k="ok">Болсон</button></div>`;
+  return h;
+}
+function openEd(i){
+  E.sel=i;drawE();
+  sheet(`Х-${i+1} ${E.L.c[i].n}`,edHTML(i),(k,v,b)=>{
+    if(k==='ok'){closeSheet();E.sel=-1;drawE();return;}
+    if(k==='nx'){return openEd((i+1)%E.L.c.length);}
+    const s=E.s[i];
+    if(k==='p')s.p=+v;else if(k==='S')s.S=+v;else if(k==='In')s.In=+v;else if(k==='cv')s.cv=v;else if(k==='r')s.r=v==='1';
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(E.res){E.res[i]=null;if(E.mainF.length){E.res=null;E.mainF=null;}}
+    $('ed-cost').textContent=tg(costOf(E.L.c[i],s));drawE();updE();
+  });
+}
+$('e-svg').addEventListener('click',e=>{if(E.busy)return;const h=e.target.closest('.hit');if(h)openEd(+h.dataset.i);});
+function energize(){
+  if(E.busy)return;
+  const miss=E.L.c.map((c,i)=>complete(i)?null:'Х-'+(i+1)).filter(Boolean);
+  if(miss.length)return toast(`${miss.join(', ')}: тохиргоо дутуу байна.`);
+  E.att++;E.sel=-1;
+  E.res=E.L.c.map((c,i)=>faultsOf(c,E.s[i],E.L.Ze));
+  const ia=[0,0,0];E.L.c.forEach((c,i)=>{const I=ibOf(c);if(c.ph===3){ia[0]+=I;ia[1]+=I;ia[2]+=I;}else ia[E.s[i].p]+=I;});
+  E.mainF=ia.map((v,p)=>v>E.L.main+1e-9?`L${p+1} фазын нийт гүйдэл ${num(v,1)} А > оролтын автомат ${E.L.main} А. Ачааллыг фазуудад тэнцүүлж хуваарил.`:null).filter(Boolean);
+  drawE(true);updE();E.busy=true;$('e-go').disabled=true;
+  const bad=E.res.reduce((a,f)=>a+f.length,0)+E.mainF.length;
+  setTimeout(()=>{
+    E.busy=false;$('e-go').disabled=false;
+    if(bad){
+      let h='';
+      if(E.mainF.length)h+=`<div class="it"><h3>QF0 оролтын автомат тасарлаа</h3>${E.mainF.map(m=>`<p>${m}</p>`).join('')}</div>`;
+      E.res.forEach((f,i)=>{if(f.length)h+=`<div class="it" data-k="go" data-v="${i}" style="cursor:pointer"><h3>Х-${i+1} ${E.L.c[i].n}</h3>${f.map(x=>`<p>${x.m}</p>`).join('')}</div>`;});
+      sheet(`Алдаа: ${bad}`,`<div class="rl">${h}</div>`,(k,v)=>{if(k==='go'){openEd(+v);}});
+    }else winE();
+  },E.L.c.length*90+700);
+}
+function winE(){
+  const cost=E.L.c.reduce((a,c,i)=>a+costOf(c,E.s[i]),0),opt=E.L.opt,i=E.i;
+  const st=E.att===1&&cost<=opt*1.05?3:E.att<=3&&cost<=opt*1.15?2:1;
+  prog.e[i]=Math.max(prog.e[i]||0,st);save();total();$('e-title').innerHTML=`Түвшин ${i+1} ${stars(prog.e[i])}`;
+  modal('Самбар ажиллалаа',st,`Зардал <b>${tg(cost)}</b>, боломжит хамгийн бага ${tg(opt)}. Шалгалт ${E.att}.`,EFACT[i],()=>loadE(i),i<EL.length-1?()=>loadE(i+1):null);
+}
+$('e-go').onclick=energize;
+$('e-prev').onclick=()=>loadE(S.ei-1);$('e-next').onclick=()=>loadE(S.ei+1);
+$('e-ref').onclick=()=>sheet('Лавлах: цахилгаан',`<div class="ref">
+<h3>Ажлын гүйдэл</h3><p><code>1ф: Ib = P / (230 × cos φ × η)</code></p><p><code>3ф: Ib = P / (√3 × 400 × cos φ × η)</code></p>
+<h3>Хамгаалалт ба кабель</h3><p><code>Ib ≤ In ≤ Iz × k</code>, k нь бүлэглэлт ба орчны температурын коэффициент.</p>
+<table><tr><th>Огтлол, мм²</th><th>Iz, 2 ачаалалт (1ф)</th><th>Iz, 3 ачаалалт (3ф)</th></tr>${SL.map(v=>`<tr><td>${num(v,v%1?1:0)}</td><td>${num(IZ2[v],1)} А</td><td>${IZ3[v]} А</td></tr>`).join('')}</table>
+<p>IEC 60364-5-52, B2 арга: олон судалтай Cu/PVC кабель хананд хоолойд, 30 °C. Залгуурын хэлхээ 2,5 мм²-аас багагүй.</p>
+<h3>Хүчдлийн уналт</h3><p><code>ΔU% = b × (ρ × L / S × cos φ + λ × L × sin φ) × Ib / 230 × 100</code></p><p>b = 2 (1ф), 1 (3ф), ρ = 0,0225 Ом·мм²/м, λ = 0,00008 Ом/м. Хязгаар: гэрэлтүүлэг 3%, бусад 5%.</p>
+<h3>Газардлагын гэмтэл (TN, 0,4 с)</h3><p><code>Zs = Ze + 2 × ρ × L / S</code>, <code>Ia = 230 / Zs ≥ m × In</code>: B 5, C 10, D 20. 30 мА RCD-тэй хэлхээнд RCD таслана.</p>
+<h3>Моторын эхлэх гүйдэл</h3><p><code>Iэх = k × Ib &lt; m × In</code>: B 3, C 5, D 10 (агшин зуурын таслалтын доод хязгаар).</p>
+<h3>30 мА RCD заавал</h3><p>Залгуур, нойтон өрөө, гадна суурилуулалт, ЦМ цэнэглэгч, барилгын талбай.</p>
+<h3>Оролтын автомат</h3><p>Бүх хэрэглэгч зэрэг ажиллана гэж тооцоод фаз бүрийн нийт Ib нь оролтын автоматын In-ээс хэтрэхгүй.</p>
+<h3>Жишиг үнэ</h3><table><tr><th>Огтлол</th><th>3 судал, ₮/м</th><th>5 судал, ₮/м</th></tr>${SL.map(v=>`<tr><td>${num(v,v%1?1:0)} мм²</td><td>${num(CAB3[v])}</td><td>${num(CAB5[v])}</td></tr>`).join('')}</table>
+<p>Автомат 1P: ${tg(12000)} (40 А-аас дээш ${tg(18000)}), 3P: ${tg(38000)} (40 А-аас дээш ${tg(52000)}). D муруй 1P-д +${tg(10000)}, 3P-д +${tg(27000)}. RCD 2P ${tg(55000)}, 4P ${tg(110000)}.</p>
+<h3>Од</h3><p>3 од: эхний шалгалтаар, хамгийн бага өртгөөс 5%-иас ихгүй. 2 од: 3 хүртэл шалгалт, 15%-иас ихгүй.</p></div>`);
+
+// ======================= CCTV =======================
+const TH={D:25,O:62.5,R:125,I:250};
+const TN={D:'Илрүүлэх',O:'Ажиглах',R:'Таних',I:'Тодорхойлох'};
+const HC={D:'#FDE4DF',O:'#F8B3A6',R:'#EE7462',I:'#C8102E'};
+const VF_F=[2.7,4,6,8,10,13.5],VF_W=7.04,vfH=f=>2*Math.atan(VF_W/(2*f))*RAD;
+const CT={
+ d2:{n:'2MP бөмбөг',lens:'2,8 мм',res:1920,h:104,ir:30,w:4,mb:2,pr:95000},
+ d4:{n:'4MP бөмбөг',lens:'2,8 мм',res:2560,h:100,ir:30,w:5.5,mb:3,pr:150000},
+ b6:{n:'4MP цилиндр',lens:'6 мм',res:2560,h:54,ir:50,w:6,mb:3,pr:185000},
+ b8:{n:'8MP цилиндр',lens:'4 мм',res:3840,h:85,ir:40,w:8,mb:6,pr:360000},
+ vf:{n:'4MP варифокал',lens:'2,7–13,5 мм',res:2560,h:null,ir:60,w:9.5,mb:3,pr:450000},
+ fe:{n:'12MP fisheye',lens:'360°, таазанд',R:1500,ir:10,w:9,mb:6,pr:650000,ceil:true}};
+const NVRS=[{ch:4,poe:40,pr:320000},{ch:8,poe:80,pr:520000},{ch:16,poe:140,pr:950000}];
+const HDDS=[[1,110000],[2,160000],[4,260000],[6,380000],[8,520000],[10,690000],[12,850000]];
+const CLV=[
+ {n:'Жижиг дэлгүүр',cell:1,days:30,ref:1015000,zones:{D:['Орц','I'],K:['Касс','R']},area:[['O',85]],
+  map:['############','#..........#','#.xxxx.xxx.#','#..........#','#.xxxx.xxx.#','#..........#','#.xxxx.xxx.#','#..........#','#..........#','#......xxx.#','#......KK..#','#..........#','#...DD.....#','####==######']},
+ {n:'Оффис',cell:1,days:30,ref:1050000,zones:{D:['Орц','I'],S:['Серверийн өрөө','I']},area:[['O',70]],
+  map:['################','#.......#......#','#.......#.xxxx.#','#..xx...#......#','#..xx...#.xxxx.#','#.......#......#','#..xx...###.####','#..xx......S...#','#..............#','####.######..###','#..............#','#.xxx..........#','#......DD......#','#######==#######']},
+ {n:'Агуулах',cell:1.5,days:14,ref:1335000,zones:{G:['Ачилтын хаалга','R']},area:[['O',75]],
+  map:['##################','#................#','#.xxxxxx..xxxxxx.#','#................#','#.xxxxxx..xxxxxx.#','#................#','#.xxxxxx..xxxxxx.#','#................#','#.xxxxxx..xxxxxx.#','#................#','#................#','#................#','#..xx............#','#................#','#.GGG.......GGG..#','##===#######===###']},
+ {n:'Авто зогсоол',cell:2.5,days:30,ref:1405000,zones:{G:['Орох эгнээ','I'],E:['Гарах эгнээ','I'],P:['Төлбөрийн машин','R']},area:[['D',90]],
+  map:['################','#..............#','#..............#','#..............#','#...p......p...#','#..............#','#..............#','#..............#','#..............#','#...p......p...#','#..............#','#..............#','#..............#','#..............#','#...p......p...#','#..............#','#GG...xx.....EE#','#GG...PP.....EE#','#==##########==#']},
+ {n:'Банкны салбар',cell:1,days:60,ref:1365000,zones:{D:['Орц','I'],T:['Теллер','I'],A:['ATM','I'],V:['Сейф','I']},area:[['O',90]],
+  map:['##############','#......#.....#','#......#.xxx.#','#.....V=.....#','#xxxxx.#######','#.TTT........#','#............#','#............#','#............#','#..........AA#','#............#','#.....DD.....#','######==######']},
+];
+CLV.forEach(d=>{d.bud=Math.ceil(d.ref*1.15/10000)*10000;});
+const CFACT=[
+ 'IEC 62676-4-ийн DORI ангилал: илрүүлэх 25, ажиглах 62,5, таних 125, тодорхойлох 250 пиксел/метр.',
+ 'Пикселийн нягт = хэвтээ нягтрал / (2 × зай × tan(HFOV/2)). Линз нарийсах тусам хол зайд нягт өсөх боловч харах өнцөг багасна.',
+ 'Бичлэгийн багтаамж ≈ бит урсгал (Мбит/с) × 0,0108 × хоног терабайт. Хадгалах хугацаа, кодек, кадрын давтамж нь дискийн хэмжээг шийднэ.',
+ 'Машины дугаар уншихад ойролцоогоор 250 px/м нягт хэрэгтэй. Камерыг эгнээ рүү аль болох шулуун, бага өнцгөөр чиглүүлнэ.',
+ 'IEEE 802.3af порт тутамд 15,4 Вт, 802.3at 30 Вт хүртэл тэжээл өгнө. NVR-ийн нийт PoE чадлыг хэтрүүлбэл камерууд дахин ачаалагдана.'];
+const ZI={ // zone icons, 1x1 box centred at 0,0
+ D:'<rect x="-.22" y="-.3" width=".44" height=".6" fill="none" stroke-width=".07"/><circle cx=".12" cy="0" r=".05"/>',
+ K:'<rect x="-.28" y="-.08" width=".56" height=".34" fill="none" stroke-width=".07"/><rect x="-.16" y="-.3" width=".32" height=".18" fill="none" stroke-width=".07"/>',
+ S:'<rect x="-.2" y="-.3" width=".4" height=".6" fill="none" stroke-width=".07"/><path d="M-.12-.14h.24M-.12 0h.24M-.12 .14h.24" stroke-width=".06"/>',
+ G:'<path d="M-.26 .3v-.5M-.26-.12h.56" stroke-width=".08"/><path d="M-.12-.12v-.0M.06-.12v0" stroke-width=".08"/>',
+ E:'<path d="M.26 .3v-.5M.26-.12h-.56" stroke-width=".08"/>',
+ P:'<rect x="-.2" y="-.3" width=".4" height=".6" fill="none" stroke-width=".07"/><path d="M-.1-.12h.2" stroke-width=".07"/>',
+ T:'<circle cy="-.12" r=".12" fill="none" stroke-width=".07"/><path d="M-.24 .3a.24 .24 0 0 1 .48 0" fill="none" stroke-width=".07"/>',
+ A:'<rect x="-.22" y="-.3" width=".44" height=".6" fill="none" stroke-width=".07"/><rect x="-.12" y="-.2" width=".24" height=".16" stroke-width="0"/>',
+ V:'<circle r=".24" fill="none" stroke-width=".07"/><path d="M-.24 0h.48M0-.24v.48" stroke-width=".05"/>'};
+
+let C=null;
+function prepC(d){
+  const m=d.map,rows=m.length,cols=m[0].length,fl=[],fi={};
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(!'#x=p'.includes(m[y][x])){fi[x+','+y]=fl.length;fl.push([x,y]);}
+  const zones={};fl.forEach(([x,y],i)=>{const ch=m[y][x];if(ch!=='.')(zones[ch]=zones[ch]||[]).push(i);});
+  return {d,m,rows,cols,fl,fi,nf:fl.length,cell:d.cell,h:d.h||3,zones,vis:new Map(),pc:new Map()};
+}
+const isFloor=(L,x,y)=>x>=0&&y>=0&&x<L.cols&&y<L.rows&&!'#x=p'.includes(L.m[y][x]);
+function mountable(L,x,y,t){
+  if(x<0||y<0||x>=L.cols||y>=L.rows)return false;const ch=L.m[y][x];
+  if(CT[t].ceil)return isFloor(L,x,y);
+  return (ch==='#'||ch==='p')&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isFloor(L,x+a,y+b));
+}
+function losC(L,ax,ay,bx,by){
+  const x0=ax+.5,y0=ay+.5,x1=bx+.5,y1=by+.5,d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/0.2));
+  for(let i=1;i<n;i++){const t=i/n,px=x0+(x1-x0)*t,py=y0+(y1-y0)*t,cx=Math.floor(px),cy=Math.floor(py);
+    if((cx===ax&&cy===ay)||(cx===bx&&cy===by))continue;if('#x='.includes(L.m[cy][cx]))return false;}
+  return true;
+}
+function visC(L,x,y){const k=x+','+y;if(!L.vis.has(k))L.vis.set(k,L.fl.map(([a,b])=>losC(L,x,y,a,b)));return L.vis.get(k);}
+function ppmC(L,c){
+  const k=`${c.t},${c.x},${c.y},${c.a},${c.f}`;if(L.pc.has(k))return L.pc.get(k);
+  const V=visC(L,c.x,c.y),T=CT[c.t],out=new Float64Array(L.nf);
+  const hf=c.t==='vf'?vfH(c.f):T.h,kk=T.res?T.res/(2*Math.tan(hf/2*DEG)):0;
+  for(let i=0;i<L.nf;i++){
+    if(!V[i])continue;const [x,y]=L.fl[i],dx=x-c.x,dy=y-c.y,dm=Math.hypot(dx,dy)*L.cell;
+    if(dm>T.ir+1e-9)continue;
+    if(T.ceil){const h=L.h;if(dm<1e-9){out[i]=T.R*(2/Math.PI)/h;continue;}const th=Math.atan(dm/h),r=T.R*th/(Math.PI/2);out[i]=Math.min(r/dm,T.R*(2/Math.PI)*h/(h*h+dm*dm));continue;}
+    const ang=Math.atan2(dy,dx)*RAD,diff=((ang-c.a+540)%360)-180;
+    if(Math.abs(diff)>hf/2+1e-9)continue;
+    out[i]=kk/dm;
+  }
+  if(L.pc.size>4000)L.pc.clear();L.pc.set(k,out);return out;
+}
+function covC(L,cams){const M=new Float64Array(L.nf);for(const c of cams){const p=ppmC(L,c);for(let i=0;i<L.nf;i++)if(p[i]>M[i])M[i]=p[i];}return M;}
+function evalC(L,M){
+  let short=0,ok=true;const det={};
+  for(const [ch,[nm,lv]] of Object.entries(L.d.zones)){const idx=L.zones[ch];let n=0,mn=Infinity;for(const i of idx){if(M[i]>=TH[lv])n++;mn=Math.min(mn,M[i]);}det[ch]={n,of:idx.length,mn};short+=(idx.length-n)/idx.length;if(n<idx.length)ok=false;}
+  for(const [lv,pct] of L.d.area){let n=0;for(let i=0;i<L.nf;i++)if(M[i]>=TH[lv])n++;const fr=n/L.nf;det['a'+lv]=fr*100;short+=Math.max(0,pct/100-fr)*4;if(fr*100<pct-1e-9)ok=false;}
+  return {short,det,ok};
+}
+const camCost=cams=>cams.reduce((a,c)=>a+CT[c.t].pr,0);
+const sysCost=()=>(C.nvr!==null?NVRS[C.nvr].pr:0)+(C.hdd!==null?HDDS[C.hdd][1]:0);
+function bestAim(L,t,x,y,f,others){
+  if(CT[t].ceil)return 0;
+  const base=covC(L,others);let best=null;
+  for(let a=0;a<360;a+=15){const p=ppmC(L,{t,x,y,a,f}),M=new Float64Array(L.nf);let cnt=0;for(let i=0;i<L.nf;i++){M[i]=Math.max(base[i],p[i]);if(p[i]>=25)cnt++;}
+    const sc=evalC(L,M).short;if(!best||sc<best.sc-1e-9||(Math.abs(sc-best.sc)<1e-9&&cnt>best.cnt))best={a,sc,cnt};}
+  return best.a;
+}
+function loadC(i,keep){
+  i=Math.max(0,Math.min(CLV.length-1,i));S.ci=i;const d=CLV[i];
+  C={i,L:prepC(d),cams:keep&&keep.cams?keep.cams:[],sel:-1,place:null,nvr:keep&&keep.nvr!=null?keep.nvr:null,hdd:keep&&keep.hdd!=null?keep.hdd:null,att:keep?keep.att||0:0};
+  $('c-title').innerHTML=`Түвшин ${i+1} ${stars(prog.c[i]||0)}`;$('c-sub').textContent=`${d.n}, нүд ${num(d.cell,d.cell%1?1:0)} м`;
+  $('c-prev').disabled=i===0;$('c-next').disabled=i===CLV.length-1;
+    $('c-bud').textContent=tg(d.bud);
+  $('c-leg').innerHTML=['D','O','R','I'].map(k=>`<span><i style="background:${HC[k]}"></i>${k} ${num(TH[k],TH[k]%1?1:0)}</span>`).join('')+'<span>px/м</span>';
+  drawC();if(S.g==='c')fit();
+}
+function fit(){
+  const el=S.g==='e'?$('e-board'):$('c-plan');if(!el||(S.g==='c'&&!C)||(S.g==='e'&&!E))return;el.style.width='';
+  const over=document.documentElement.scrollHeight-window.innerHeight;
+  if(over>0){const r=el.getBoundingClientRect(),ar=r.width/r.height;el.style.width=Math.max(250,Math.floor(r.width-over*ar))+'px';}
+}
+addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,120);});
+function wedge(L,c){
+  const T=CT[c.t],cx=c.x+.5,cy=c.y+.5;
+  if(T.ceil){const r=Math.min(T.ir,10)/L.cell;return `<circle cx="${cx}" cy="${cy}" r="${r}" class="fov"/>`;}
+  const hf=c.t==='vf'?vfH(c.f):T.h,kk=T.res/(2*Math.tan(hf/2*DEG)),r=Math.min(T.ir,kk/25,Math.hypot(L.cols,L.rows)*L.cell)/L.cell;
+  const a1=(c.a-hf/2)*DEG,a2=(c.a+hf/2)*DEG;
+  return `<path class="fov" d="M${cx} ${cy}L${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}A${r} ${r} 0 ${hf>180?1:0} 1 ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)}Z"/>`;
+}
+function drawC(){
+  const L=C.L,M=covC(L,C.cams),ev=evalC(L,M);C.M=M;C.ev=ev;
+  let s=`<defs><pattern id="hatch" width=".25" height=".25" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".25" height=".25" fill="#E3E5E9"/><line x1="0" y1="0" x2="0" y2=".25" stroke="#B9BDC4" stroke-width=".08"/></pattern></defs><style>.fov{fill:rgba(28,29,33,.05);stroke:#1C1D21;stroke-width:.05;stroke-dasharray:.18 .14;pointer-events:none}</style>`;
+  s+=`<rect x="0" y="0" width="${L.cols}" height="${L.rows}" fill="#fff"/>`;
+  L.fl.forEach(([x,y],i)=>{const v=M[i];const k=v>=250?'I':v>=125?'R':v>=62.5?'O':v>=25?'D':null;if(k)s+=`<rect x="${x}" y="${y}" width="1.01" height="1.01" fill="${HC[k]}"/>`;});
+  let g='';for(let x=1;x<L.cols;x++)g+=`M${x} 0V${L.rows}`;for(let y=1;y<L.rows;y++)g+=`M0 ${y}H${L.cols}`;
+  s+=`<path d="${g}" stroke="rgba(28,29,33,.08)" stroke-width=".03"/>`;
+  for(let y=0;y<L.rows;y++)for(let x=0;x<L.cols;x++){const ch=L.m[y][x];
+    if(ch==='#')s+=`<rect x="${x}" y="${y}" width="1.01" height="1.01" fill="#1C1D21"/>`;
+    else if(ch==='x')s+=`<rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" fill="url(#hatch)"/>`;
+    else if(ch==='=')s+=`<rect x="${x}" y="${y}" width="1.01" height="1.01" fill="#fff"/><path d="M${x} ${y+.5}h1" stroke="#1C1D21" stroke-width=".08"/>`;
+    else if(ch==='p')s+=`<circle cx="${x+.5}" cy="${y+.5}" r=".2" fill="#1C1D21"/>`;}
+  // zones
+  for(const [ch,idx] of Object.entries(L.zones)){
+    const okz=ev.det[ch]&&ev.det[ch].n===ev.det[ch].of;
+    idx.forEach(i=>{const [x,y]=L.fl[i];s+=`<rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" fill="none" stroke="#1C1D21" stroke-width=".06" ${okz?'':'stroke-dasharray=".16 .1"'}/>`;});
+    const mx=idx.reduce((a,i)=>a+L.fl[i][0],0)/idx.length+.5,my=idx.reduce((a,i)=>a+L.fl[i][1],0)/idx.length+.5;
+    s+=`<g transform="translate(${mx} ${my})"><circle r=".42" fill="#fff" stroke="#1C1D21" stroke-width=".05"/><g stroke="#1C1D21" fill="#1C1D21">${ZI[ch]||''}</g></g>`;
+  }
+  // mount hints
+  if(C.place){for(let y=0;y<L.rows;y++)for(let x=0;x<L.cols;x++)if(mountable(L,x,y,C.place)&&!C.cams.some(c=>c.x===x&&c.y===y))s+=`<circle cx="${x+.5}" cy="${y+.5}" r=".13" fill="#FF3B2F"/>`;}
+  C.cams.forEach((c,j)=>{s+=wedge(L,c);});
+  C.cams.forEach((c,j)=>{const cx=c.x+.5,cy=c.y+.5;
+    if(j===C.sel)s+=`<circle cx="${cx}" cy="${cy}" r=".58" fill="none" stroke="#F2A900" stroke-width=".14"/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r=".36" fill="#1C1D21" stroke="#fff" stroke-width=".06"/>`;
+    if(CT[c.t].ceil)s+=`<circle cx="${cx}" cy="${cy}" r=".16" fill="none" stroke="#FF5A3C" stroke-width=".08"/>`;
+    else s+=`<circle cx="${cx+.17*Math.cos(c.a*DEG)}" cy="${cy+.17*Math.sin(c.a*DEG)}" r=".12" fill="#FF5A3C"/>`;});
+  const svg=$('c-svg');svg.setAttribute('viewBox',`0 0 ${L.cols} ${L.rows}`);svg.innerHTML=s;
+  // requirement chips
+  let r='';
+  for(const [ch,[nm,lv]] of Object.entries(L.d.zones)){const z=ev.det[ch];r+=`<span class="req${z.n===z.of?' ok':''}"><i></i>${nm} <b>${lv}</b></span>`;}
+  for(const [lv,pct] of L.d.area){const v=ev.det['a'+lv];r+=`<span class="req${v>=pct-1e-9?' ok':''}"><i></i>Талбай <b>${lv}</b> ${Math.floor(v)}/${pct}%</span>`;}
+  $('c-reqs').innerHTML=r;
+  // controls
+  const sel=C.sel>=0?C.cams[C.sel]:null;
+  if(sel){const T=CT[sel.t],hf=sel.t==='vf'?vfH(sel.f):T.h;
+    $('c-info').innerHTML=`<b>${T.n}</b>, ${sel.t==='vf'?num(sel.f,1)+' мм, '+num(hf,0)+'°':T.lens+(T.ceil?'':', '+T.h+'°')}, ${tg(T.pr)}`;
+    let b='';if(!T.ceil)b+=`<button data-a="rl" aria-label="Цагийн зүүний эсрэг 15 градус эргүүлэх">⟲<small>15°</small></button><button data-a="rr" aria-label="Цагийн зүүний дагуу 15 градус эргүүлэх">⟳<small>15°</small></button>`;
+    if(sel.t==='vf')b+=`<button data-a="zo" ${sel.f<=VF_F[0]?'disabled':''}>Өргөн<small>линз</small></button><button data-a="zi" ${sel.f>=VF_F[5]?'disabled':''}>Нарийн<small>линз</small></button>`;
+    b+=`<button data-a="del">Авах</button>`;$('c-ctl').innerHTML=b;}
+  else if(C.place){$('c-info').innerHTML=`<b>${CT[C.place].n}</b>: ${CT[C.place].ceil?'шалан дээрх улаан цэгт (тааз) дарна':'хана дээрх улаан цэгт дарна'}`;$('c-ctl').innerHTML=`<button data-a="cancel">Болих</button>`;}
+  else{$('c-info').textContent=C.cams.length?'Камер дээр дарж сонгоно. Чирж чиглүүлнэ.':'Камер нэмээд хана дээр байрлуулна.';
+    $('c-ctl').innerHTML=`<button data-a="add" ${C.cams.length>=12?'disabled':''}>Камер нэмэх</button><button data-a="sys">Систем<small>${C.nvr!==null?NVRS[C.nvr].ch+' суваг':'NVR —'}, ${C.hdd!==null?HDDS[C.hdd][0]+' ТБ':'HDD —'}</small></button>`;}
+  const cost=camCost(C.cams)+sysCost();const cb=$('c-cost');cb.textContent=tg(cost);cb.classList.toggle('over',cost>C.L.d.bud);
+  $('c-att').textContent=C.att;
+}
+function svgPt(e){const svg=$('c-svg'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y];}
+let drag=null;
+$('c-svg').addEventListener('pointerdown',e=>{
+  const [px,py]=svgPt(e),L=C.L;
+  const hit=C.cams.findIndex(c=>Math.hypot(c.x+.5-px,c.y+.5-py)<.62);
+  if(hit>=0&&!C.place){C.sel=hit;drag={j:hit,moved:false};$('c-svg').setPointerCapture(e.pointerId);drawC();return;}
+  if(C.place){
+    let best=null;for(let y=Math.floor(py-2);y<=py+2;y++)for(let x=Math.floor(px-2);x<=px+2;x++){if(!mountable(L,x,y,C.place)||C.cams.some(c=>c.x===x&&c.y===y))continue;const d=Math.hypot(x+.5-px,y+.5-py);if(d<1.6&&(!best||d<best.d))best={x,y,d};}
+    if(!best)return toast(CT[C.place].ceil?'Шалан дээрх улаан цэгт дарна уу.':'Хана дээрх улаан цэгт дарна уу.');
+    const t=C.place,f=t==='vf'?2.7:null;const a=bestAim(L,t,best.x,best.y,f,C.cams);
+    C.cams.push({t,x:best.x,y:best.y,a,f});C.sel=C.cams.length-1;C.place=null;drawC();return;
+  }
+  C.sel=-1;drawC();
+});
+$('c-svg').addEventListener('pointermove',e=>{if(!drag)return;const c=C.cams[drag.j];if(!c||CT[c.t].ceil)return;const [px,py]=svgPt(e);const dx=px-(c.x+.5),dy=py-(c.y+.5);if(Math.hypot(dx,dy)<.7)return;
+  const a=((Math.round(Math.atan2(dy,dx)*RAD/5)*5)%360+360)%360;if(a!==c.a){c.a=a;drag.moved=true;if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;drawC();});}});
+const endDrag=()=>{drag=null;};
+$('c-svg').addEventListener('pointerup',endDrag);$('c-svg').addEventListener('pointercancel',endDrag);
+$('c-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,c=C.sel>=0?C.cams[C.sel]:null;
+  if(a==='add')return openCat();if(a==='sys')return openSys();if(a==='cancel'){C.place=null;return drawC();}
+  if(!c)return;
+  if(a==='rl')c.a=(c.a+345)%360;if(a==='rr')c.a=(c.a+15)%360;
+  if(a==='zi')c.f=VF_F[Math.min(5,VF_F.indexOf(c.f)+1)];if(a==='zo')c.f=VF_F[Math.max(0,VF_F.indexOf(c.f)-1)];
+  if(a==='del'){C.cams.splice(C.sel,1);C.sel=-1;}
+  drawC();});
+function openCat(){
+  C.sel=-1;
+  sheet('Камер сонгох',`<div class="cat">${Object.entries(CT).map(([k,T])=>`<button data-k="t" data-v="${k}"><b>${T.n}, ${T.lens}</b><em>${tg(T.pr)}</em><small>${T.res?`${T.res} px, ${T.h?T.h+'°':'105–29°'}`:'360°'}, IR ${T.ir} м, ${num(T.w,1)} Вт, ${T.mb} Мбит/с</small></button>`).join('')}</div>`,(k,v)=>{if(k==='t'){C.place=v;closeSheet();drawC();}});
+}
+function sysHTML(){
+  const d=C.L.d;
+  return `<div class="need">Бичлэг хадгалах хугацаа <b>${d.days} хоног</b>, тасралтгүй. Камер бүрийн бит урсгал, PoE хэрэглээг доор харуулав.</div>
+  <table><tr><th>Камер</th><th>Мбит/с</th><th>Вт</th></tr>${C.cams.map((c,j)=>`<tr><td>${j+1}. ${CT[c.t].n}</td><td>${CT[c.t].mb}</td><td>${num(CT[c.t].w,1)}</td></tr>`).join('')||'<tr><td colspan="3">Камер байхгүй</td></tr>'}</table>
+  <div class="orow"><span>NVR (PoE шилжүүлэгчтэй)</span></div><div class="cat">${NVRS.map((n,j)=>`<button data-k="nvr" data-v="${j}" aria-pressed="${C.nvr===j}"><b>${n.ch} суваг, PoE ${n.poe} Вт</b><em>${tg(n.pr)}</em></button>`).join('')}</div>
+  ${orow('Хатуу диск (HDD)','hdd',HDDS.map(([t],j)=>[j,t+' ТБ']),C.hdd)}
+  <p style="font-size:13px;color:var(--mut);margin:8px 0 0">HDD үнэ: ${HDDS.map(([t,p])=>`${t} ТБ ${tg(p)}`).join(', ')}.</p>
+  <div class="edf"><span>Систем <b>${tg(sysCost())}</b></span><button class="primary" data-k="ok">Болсон</button></div>`;
+}
+function openSys(){sheet('Систем: NVR ба HDD',sysHTML(),(k,v)=>{if(k==='ok'){closeSheet();return;}if(k==='nvr')C.nvr=+v;if(k==='hdd')C.hdd=+v;$('sh-b').innerHTML=sysHTML();drawC();});}
+function checkC(){
+  const L=C.L,d=L.d,ev=C.ev,F=[];
+  if(!C.cams.length)return toast('Эхлээд камер байрлуулна уу.');
+  C.att++;
+  for(const [ch,[nm,lv]] of Object.entries(d.zones)){const z=ev.det[ch];if(z.n<z.of)F.push([nm,`${z.of} нүднээс ${z.n} нь ${TN[lv].toLowerCase()} түвшинд (${TH[lv]} px/м) хүрсэн. Хамгийн бага нягт ${num(z.mn,0)} px/м.`]);}
+  for(const [lv,pct] of d.area){const v=ev.det['a'+lv];if(v<pct-1e-9)F.push(['Талбай',`${TN[lv]} (${num(TH[lv],TH[lv]%1?1:0)} px/м) ${num(v,1)}% < ${pct}%.`]);}
+  const n=C.cams.length,W=C.cams.reduce((a,c)=>a+CT[c.t].w,0),mb=C.cams.reduce((a,c)=>a+CT[c.t].mb,0),tb=mb*d.days*86400/8/1e6;
+  if(C.nvr===null)F.push(['NVR','NVR сонгоогүй байна.']);else{const N=NVRS[C.nvr];if(n>N.ch)F.push(['NVR',`Камер ${n} > ${N.ch} суваг.`]);if(W>N.poe+1e-9)F.push(['PoE',`Нийт хэрэглээ ${num(W,1)} Вт > ${N.poe} Вт.`]);}
+  if(C.hdd===null)F.push(['HDD','Хатуу диск сонгоогүй байна.']);else if(HDDS[C.hdd][0]<tb-1e-9)F.push(['HDD',`${mb} Мбит/с × ${d.days} хоног ≈ ${num(tb,2)} ТБ > ${HDDS[C.hdd][0]} ТБ.`]);
+  const cost=camCost(C.cams)+sysCost();if(cost>d.bud)F.push(['Төсөв',`Зардал ${tg(cost)} > төсөв ${tg(d.bud)}.`]);
+  drawC();
+  if(F.length)return sheet(`Алдаа: ${F.length}`,`<div class="rl">${F.map(([h,p])=>`<div class="it"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`);
+  const i=C.i,st=C.att===1&&cost<=d.ref*1.03?3:C.att<=3&&cost<=d.ref*1.10?2:1;
+  prog.c[i]=Math.max(prog.c[i]||0,st);save();total();$('c-title').innerHTML=`Түвшин ${i+1} ${stars(prog.c[i])}`;
+  modal('Объект хамгаалагдлаа',st,`Зардал <b>${tg(cost)}</b>, жишиг шийдэл ${tg(d.ref)}. Шалгалт ${C.att}.`,CFACT[i%CFACT.length],()=>loadC(i),i<CLV.length-1?()=>loadC(i+1):null);
+}
+$('c-go').onclick=checkC;
+$('c-prev').onclick=()=>loadC(S.ci-1);$('c-next').onclick=()=>loadC(S.ci+1);
+$('c-ref').onclick=()=>sheet('Лавлах: камер',`<div class="ref">
+<h3>DORI (IEC 62676-4)</h3><table><tr><th>Түвшин</th><th>Зорилго</th><th>px/м</th></tr>${['D','O','R','I'].map(k=>`<tr><td>${k}</td><td style="text-align:left;font:500 14px 'Fira Sans'">${TN[k]}</td><td>${num(TH[k],TH[k]%1?1:0)}</td></tr>`).join('')}</table>
+<h3>Пикселийн нягт</h3><p><code>PPM = нягтрал / (2 × d × tan(HFOV / 2))</code>, d нь камераас хүртэлх хэвтээ зай. IR-ийн зайнаас хол бол шөнө харагдахгүй.</p>
+<p>Fisheye таазанд 3 м өндөрт: дугуй дүрсний радиус 1500 px, хамгийн бага нь радиаль ба тангенсийн нягт.</p>
+<p>Варифокал линз: f = 2,7–13,5 мм, <code>HFOV = 2 × atan(7,04 / (2 × f))</code>.</p>
+<h3>Бичлэгийн багтаамж</h3><p><code>ТБ = Σ Мбит/с × хоног × 86400 / 8 / 10⁶</code></p>
+<h3>Тэжээл</h3><p>Камеруудын нийт PoE хэрэглээ NVR-ийн PoE чадлаас, тоо нь сувгийн тооноос хэтрэхгүй.</p>
+<h3>Од</h3><p>3 од: эхний шалгалтаар, жишиг шийдлээс 3%-иас ихгүй өртөгтэй. 2 од: 3 хүртэл шалгалт, 10%-иас ихгүй.</p></div>`);
+
+// ======================= shell =======================
+function total(){const s=[...prog.e,...prog.c].reduce((a,b)=>a+(b||0),0);$('tot').innerHTML=`${STAR(true)}<span>${s} / ${(EL.length+CLV.length)*3}</span>`;}
+function modal(h,s,p,fact,again,next){
+  $('win-h').textContent=h;$('win-st').innerHTML=stars(s);$('win-p').innerHTML=p;$('win-f').textContent=fact;
+  $('win-next').hidden=!next;$('win').hidden=false;(next?$('win-next'):$('win-again')).focus();
+  $('win-again').onclick=()=>{$('win').hidden=true;again();};
+  $('win-next').onclick=()=>{$('win').hidden=true;next&&next();};
+}
+function tab(g){S.g=g;$('tab-e').setAttribute('aria-selected',g==='e');$('tab-c').setAttribute('aria-selected',g==='c');$('ge').hidden=g!=='e';$('gc').hidden=g!=='c';closeSheet();fit();try{const h=g==='c'?'#cctv':'#elec';if(location.hash!==h)history.replaceState(null,'',h);}catch(e){}}
+const hashTab=()=>{const h=(location.hash||'').slice(1).toLowerCase();return h==='cctv'||h==='camera'||h==='kamer'?'c':h==='elec'||h==='electric'?'e':null;};
+addEventListener('hashchange',()=>{const g=hashTab();if(g&&g!==S.g)tab(g);});
+$('tab-e').onclick=()=>tab('e');$('tab-c').onclick=()=>tab('c');
+const S={g:'e',ei:0,ci:0};
+window.PDG={get E(){return E},get C(){return C},EL,CLV,CT,NVRS,HDDS,faultsOf,ibOf,vdOf,optOf,costOf,loadE,loadC,energize,checkC,covC,evalC,ppmC,prepC,mountable,bestAim,drawC,drawE,updE,tab,openEd};
+function start(d){
+  d=d||{};
+  loadE(d.ei||0,d.es?{s:d.es,att:d.ea}:null);
+  loadC(d.ci||0,d.cams?{cams:d.cams,nvr:d.nvr,hdd:d.hdd,att:d.ca}:null);
+  tab(d.g||hashTab()||'e');total();
+}
+window.claude?.hot?.snapshot?.(()=>({g:S.g,ei:S.ei,es:E?E.s:null,ea:E?E.att:0,ci:S.ci,cams:C?C.cams:[],nvr:C?C.nvr:null,hdd:C?C.hdd:null,ca:C?C.att:0}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
