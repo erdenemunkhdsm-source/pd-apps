@@ -52,6 +52,7 @@
       [/already_reviewed/i, 'Тайлан үнэлэгдсэн тул засах боломжгүй'],
       [/self_manager/i, 'Ажилтныг өөрт нь удирдлага болгож болохгүй'],
       [/not_submitted/i, 'Тайлан илгээгдээгүй байна'],
+      [/could not find the (table|function)|schema cache|does not exist/i, 'Өгөгдлийн сан бүрэн үүсээгүй байна. Тохиргооны 3-р алхмын SQL кодыг Supabase-д ажиллуулна уу.'],
       [/failed to fetch|networkerror|network request failed/i, 'Сүлжээ тасарсан байна. Дахин оролдоно уу.'],
       [/rate limit|too many/i, 'Хэт олон оролдлого хийлээ. Хэсэг хүлээгээд дахин оролдоно уу.']
     ];
@@ -696,7 +697,11 @@
   function render() {
     if (S.loading) { root.innerHTML = '<div class="loading">Ачаалж байна…</div>'; return; }
     if (S.recovery) { root.innerHTML = viewRecovery(); return; }
-    if (!S.uid || !S.me) { root.innerHTML = viewAuth(); return; }
+    if (!S.uid) { root.innerHTML = viewAuth(); return; }
+    if (!S.me) {
+      root.innerHTML = '<div class="auth"><div class="brand">' + lockup() + '<h1>Профайл олдсонгүй</h1></div><p class="note warn">Таны бүртгэл үүссэн ч ажилтны мэдээлэл нь алга байна. Хүний нөөцөд хандана уу.</p><p style="margin-top:14px"><button class="btn2" data-act="logout">Гарах</button></p></div>';
+      return;
+    }
     var r = route(); var key = location.hash;
     var keepOpen = key === lastRoute ? Array.prototype.map.call(document.querySelectorAll('details[data-key][open], .ladder details[open]'), function (d) { return d.dataset.key || d.querySelector('.lv').textContent; }) : null;
     var sy = window.scrollY;
