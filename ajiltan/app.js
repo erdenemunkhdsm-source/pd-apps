@@ -259,7 +259,7 @@
   var api = DEMO ? makeDemo() : makeSupabase();
 
   // ------------------------------------------------------------------ төлөв
-  var S = { loading: true, uid: null, me: null, profiles: [], reports: [], checklist: [], assessments: [], authMode: 'login', authErr: '', recovery: false, code: null, hr: { status: '', unit: '', q: '' } };
+  var S = { loading: true, uid: null, me: null, profiles: [], reports: [], checklist: [], assessments: [], authMode: 'login', authErr: '', authRoute: null, guestUnit: '', recovery: false, code: null, hr: { status: '', unit: '', q: '' } };
   var isHr = function () { return !!S.me && (S.me.role === 'hr' || S.me.role === 'admin'); };
   var isAdmin = function () { return !!S.me && S.me.role === 'admin'; };
   var profileOf = function (id) { return S.profiles.find(function (p) { return p.id === id; }) || null; };
@@ -369,7 +369,8 @@
     return '<div class="auth"><div class="brand">' + lockup() + '<div><h1>Шинэ ажилтны систем</h1><p class="mut">Хөтөлбөр, тайлан, карьерын зам нэг дор.</p></div></div>' +
       (DEMO ? '<p class="note warn" style="margin-bottom:14px">Демо горим: мэдээлэл зөвхөн энэ төхөөрөмжид хадгалагдана.</p>' : '') +
       (m !== 'forgot' ? '<div class="seg" role="group" aria-label="Нэвтрэх эсвэл бүртгүүлэх"><button type="button" data-act="mode" data-mode="login" aria-pressed="' + (m === 'login') + '">Нэвтрэх</button><button type="button" data-act="mode" data-mode="register" aria-pressed="' + (m === 'register') + '">Бүртгүүлэх</button></div>' : '<h2 style="margin-bottom:10px">Нууц үг сэргээх</h2>') +
-      (S.authErr ? '<div class="err" role="alert">' + esc(S.authErr) + '</div>' : '') + form + '</div>';
+      (S.authErr ? '<div class="err" role="alert">' + esc(S.authErr) + '</div>' : '') + form +
+      '<p class="small" style="margin-top:18px"><a href="#/home' + (S.guestUnit ? '/' + esc(S.guestUnit) : '') + '">Бүртгэлгүйгээр хөтөлбөрийг үзэх</a></p></div>';
   }
   function viewRecovery() {
     return '<div class="auth"><div class="brand">' + lockup() + '<h1>Шинэ нууц үг</h1></div>' + (S.authErr ? '<div class="err" role="alert">' + esc(S.authErr) + '</div>' : '') +
@@ -404,6 +405,43 @@
     return '<div class="card"><h3>' + esc(u.group === u.name ? u.name : u.group + ': ' + u.name) + '</h3><p>' + esc(u.role) + '</p>' +
       '<dl class="kv"><dt>Тайлагнах</dt><dd>' + esc(u.reports) + '</dd><dt>Албаны удирдлага</dt><dd>' + esc(u.head) + '</dd></dl>' +
       '<div class="sub">Таныг юугаар үнэлэх вэ</div><ul class="dots">' + u.kpi.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  // ------------------------------------------------------------------ зочин (нэвтрээгүй, QR-ээр орсон)
+  function guestShell(r, body) {
+    var tabs = [['home', 'Хөтөлбөр'], ['career', 'Карьер, ур чадвар']];
+    return '<header class="top"><div class="wrap">' + lockup() + '<span class="appname">Шинэ ажилтны систем</span><span class="spacer"></span>' +
+      '<a class="btn2" style="min-height:40px;padding:0 14px" href="#/login">Нэвтрэх</a></div></header>' +
+      '<nav class="tabs" aria-label="Цэс"><div class="wrap">' + tabs.map(function (t) {
+        return '<a href="#/' + t[0] + (t[0] === 'home' && S.guestUnit ? '/' + esc(S.guestUnit) : '') + '"' + (r.view === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
+      }).join('') + '</div></nav>' +
+      (DEMO ? '<div class="demo"><div class="wrap"><span>Демо горим: мэдээлэл зөвхөн энэ төхөөрөмжид хадгалагдана.</span></div></div>' : '') +
+      '<main><div class="wrap">' + body + '</div></main>';
+  }
+  function viewGuest(unitId) {
+    var u = unitOf(unitId); S.guestUnit = u ? u.id : '';
+    var items = stageItems(u);
+    var li = function (x) { return '<li>' + esc(x.text) + '</li>'; };
+    var stages = STAGES.map(function (st, i) {
+      var list = items[st.key];
+      var know = list.filter(function (x) { return x.kind === 'know'; }); var dos = list.filter(function (x) { return x.kind === 'do'; });
+      var body = (know.length ? '<div class="sub">Мэдсэн байх</div><ul class="dots">' + know.map(li).join('') + '</ul>' : '') +
+        (dos.length ? '<div class="sub">Хийсэн байх</div><ul class="dots">' + dos.map(li).join('') + '</ul>' : '');
+      if (st.report) {
+        var k = C.reports[st.report];
+        body += '<div class="rep" style="display:block"><b>' + esc(k.title) + ', ' + dayLabel(k.due) + ' гэхэд</b><p class="small mut" style="margin:4px 0 6px">' + esc(k.intro) + '</p>' +
+          '<ol class="dots">' + k.questions.map(function (q) { return '<li>' + esc(q.q) + '</li>'; }).join('') + '</ol></div>';
+      }
+      var when = st.from === st.to ? dayLabel(st.from) : st.from + '–' + dayLabel(st.to);
+      return '<details class="stage" data-key="g' + st.key + '"' + (i === 0 ? ' open' : '') + '><summary><h3>' + st.name + '</h3><span class="chip">' + when + '</span></summary><div class="stage-body">' + body + '</div></details>';
+    }).join('');
+    return '<div class="card"><h1 style="font-size:26px;margin-bottom:6px">Тавтай морил!</h1>' +
+      '<p>Эхний 30 хоногт юу мэдэж, юу хийх, хэнд тайлагнахыг хэлтэс тус бүрээр харуулав. Хэлтсээ сонгоод үзээрэй.</p>' +
+      '<label class="field" style="margin:10px 0 0"><span>Хэлтэс</span><select data-guest-unit>' + unitOptions(S.guestUnit) + '</select></label>' +
+      (u ? '' : '<p class="small mut" style="margin-top:8px">Хэлтэс сонгоогүй үед бүх ажилтанд нийтлэг жагсаалт харагдана.</p>') + '</div>' +
+      (u ? unitCard(u) : '') + stages +
+      '<div class="card"><h3>Ахицаа тэмдэглэж, тайлангаа илгээх</h3><p>Бүртгүүлбэл жагсаалтаа тэмдэглэж, 7 хоногийн болон жинхлэх тайлангаа удирдлагадаа илгээнэ. Бүртгэлийн кодыг Хүний нөөцөөс авна.</p>' +
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><a class="btn" href="#/register">Бүртгүүлэх</a><a class="btn2" href="#/login">Нэвтрэх</a></div></div>';
   }
   function viewHome() {
     var p = S.me; var u = unitOf(p.unit); var day = dayIndex(p.start_date); var pr = progress(p);
@@ -616,9 +654,10 @@
 
   // ------------------------------------------------------------------ карьер
   function viewCareer(famId) {
-    var myU = unitOf(S.me.unit); var fid = famId && C.families[famId] ? famId : (myU ? myU.family : 'sales'); var F = famOf(fid);
-    var myFam = myU ? myU.family : null; var myLv = S.me.level;
-    var last = S.assessments.find(function (a) { return a.user_id === S.me.id; });
+    var M = S.me || {}; // нэвтрээгүй зочин бол хоосон
+    var myU = unitOf(M.unit || S.guestUnit); var fid = famId && C.families[famId] ? famId : (myU ? myU.family : 'sales'); var F = famOf(fid);
+    var myFam = myU ? myU.family : null; var myLv = M.level;
+    var last = M.id ? S.assessments.find(function (a) { return a.user_id === M.id; }) : null;
     var mine = '';
     if (myLv) {
       var L = levelOf(myLv); var n = Number(myLv.slice(1)); var next = levelOf('L' + (n + 1)); var mf = famOf(myFam);
@@ -646,7 +685,7 @@
         return '<details class="stage" style="margin:8px 0 0"><summary><h3 style="font-size:16px">' + esc(k.name) + '</h3><span class="chip">' + (k.group === 'soft' ? 'Зөөлөн' : 'Мэргэжлийн') + '</span></summary><div class="stage-body">' +
           (fam ? '<p><b>Энэ чиглэлд:</b> ' + esc(fam) + '</p>' : '') + '<ul class="list">' + [1, 3, 5].map(function (n) { return '<li><b>' + n + ' ' + C.scale[n] + '.</b> ' + esc(k.a[n]) + '</li>'; }).join('') + '</ul></div></details>';
       }).join('') + '</div>';
-    var y = yearsSince(S.me.start_date);
+    var y = yearsSince(M.start_date);
     var calc = '<form class="card" data-form="calc" onsubmit="return false"><h2>Дэвших тооцоолуур</h2><p class="mut small">Нийт оноо = ур чадвар 40% + KPI 40% + туршлага 20%. Ур чадварын хувь = 30 + 2 × оноо (35 оноо = 100%).</p>' +
       scorePicker('c_', last ? last.scores : { lead: 3, comm: 3, solve: 3, team: 3, erp: 3, skill: 3, know: 3 }, false) +
       '<div class="grid2" style="margin-top:12px"><label class="field"><span>KPI-ийн биелэлт, %</span><input type="number" name="kpi" min="0" max="150" value="' + (last ? Number(last.kpi) : 80) + '"></label><label class="field"><span>Ажилласан хугацаа</span><select name="years">' + yearsOptions(y) + '</select></label></div>' +
@@ -693,20 +732,27 @@
     clearTimeout(flashTimer); flashTimer = setTimeout(function () { t.remove(); }, bad ? 5000 : 2600);
   }
   function route() { var h = location.hash.replace(/^#\/?/, ''); var p = h.split('/'); return { view: p[0] || 'home', a: p[1], b: p[2] }; }
-  var lastRoute = '';
+  var lastRoute = null; // эхний зурахад details-ийн анхны нээлттэй төлөвийг хадгална
   function render() {
     if (S.loading) { root.innerHTML = '<div class="loading">Ачаалж байна…</div>'; return; }
     if (S.recovery) { root.innerHTML = viewRecovery(); return; }
-    if (!S.uid) { root.innerHTML = viewAuth(); return; }
-    if (!S.me) {
+    var r = route(); var key = location.hash;
+    if (!S.uid) {
+      // Нэвтрээгүй хүн хөтөлбөр, карьерын хэсгийг шууд үзнэ; бусад хуудас нэвтрэхийг шаардана.
+      if (r.view !== 'home' && r.view !== 'career') {
+        if (S.authRoute !== key) { S.authRoute = key; S.authMode = r.view === 'register' ? 'register' : 'login'; S.authErr = ''; S.authVals = S.guestUnit ? { unit: S.guestUnit } : null; }
+        root.innerHTML = viewAuth(); lastRoute = key; return;
+      }
+      S.authRoute = null;
+    } else if (!S.me) {
       root.innerHTML = '<div class="auth"><div class="brand">' + lockup() + '<h1>Профайл олдсонгүй</h1></div><p class="note warn">Таны бүртгэл үүссэн ч ажилтны мэдээлэл нь алга байна. Хүний нөөцөд хандана уу.</p><p style="margin-top:14px"><button class="btn2" data-act="logout">Гарах</button></p></div>';
       return;
-    }
-    var r = route(); var key = location.hash;
+    } else if (r.view === 'login' || r.view === 'register') { history.replaceState(null, '', '#/home'); r = route(); key = location.hash; }
     var keepOpen = key === lastRoute ? Array.prototype.map.call(document.querySelectorAll('details[data-key][open], .ladder details[open]'), function (d) { return d.dataset.key || d.querySelector('.lv').textContent; }) : null;
     var sy = window.scrollY;
     var body;
-    switch (r.view) {
+    if (!S.me) body = r.view === 'career' ? viewCareer(r.a) : viewGuest(r.a);
+    else switch (r.view) {
       case 'home': body = viewHome(); break;
       case 'report': body = viewReport(r.a, r.b); break;
       case 'career': body = viewCareer(r.a); break;
@@ -716,7 +762,7 @@
       case 'me': body = viewMe(); break;
       default: body = notFound();
     }
-    root.innerHTML = shell(r, body);
+    root.innerHTML = S.me ? shell(r, body) : guestShell(r, body);
     if (keepOpen) {
       document.querySelectorAll('details[data-key]').forEach(function (d) { d.open = keepOpen.indexOf(d.dataset.key) >= 0; });
       document.querySelectorAll('.ladder details').forEach(function (d) { d.open = keepOpen.indexOf(d.querySelector('.lv').textContent) >= 0; });
@@ -736,7 +782,11 @@
     var t = e.target.closest('[data-act]');
     if (!t) { var tr = e.target.closest('tr[data-href]'); if (tr) location.hash = tr.dataset.href; return; }
     var act = t.dataset.act;
-    if (act === 'mode') { S.authMode = t.dataset.mode; S.authErr = ''; S.authVals = null; render(); }
+    if (act === 'mode') {
+      var md = t.dataset.mode; var mh = '#/' + md;
+      if (md !== 'forgot' && location.hash !== mh) location.hash = mh; // hashchange → render
+      else { S.authMode = md; S.authErr = ''; S.authVals = null; render(); }
+    }
     else if (act === 'logout') { api.signOut().then(function () { S.uid = null; S.me = null; S.code = null; S.authMode = 'login'; S.authErr = ''; S.authVals = null; location.hash = ''; render(); }); }
     else if (act === 'fam') { location.hash = '#/career/' + t.dataset.fam; }
     else if (act === 'csv') { exportCsv(); }
@@ -757,6 +807,8 @@
       api.setCheck(S.me.id, item, on).catch(function (err) { toast(human(err), true); refresh(); });
       return;
     }
+    var gu = e.target.closest('select[data-guest-unit]');
+    if (gu) { location.hash = '#/home' + (gu.value ? '/' + gu.value : ''); return; }
     var flt = e.target.closest('[data-filter]');
     if (flt && flt.tagName === 'SELECT') { S.hr[flt.dataset.filter] = flt.value; var tb = document.getElementById('hr-rows'); if (tb) tb.innerHTML = hrRows(); return; }
     var calc = e.target.closest('[data-form="calc"]'); if (calc) updateCalc(calc, 'c_', 'calc-result');
