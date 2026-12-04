@@ -19,4 +19,14 @@
 
 Энэ repo-д бэлэн вэб файлууд байгаа бөгөөд GitHub Pages-ээр нийтлэгдэнэ. Демо горимтой аппууд мэдээллээ тухайн хөтөч, утсанд л хадгална.
 
+## Жишээ Excel (SharePoint, холбоостой хэн ч харж болно)
 
+Самбаруудын туршилтын хувилбартай ижил, зохиомол өгөгдөлтэй. Файлууд OneDrive › «PD апп демо» хавтсанд.
+
+- Төслийн нэгдсэн мэдээлэл (жишээ): https://mnpdsolutions-my.sharepoint.com/:x:/g/personal/erdenemunkh_pdsolutions_mn/IQAMBLWwPgofR6b8Mb11AHXxAZU40LMd3yNSerf7e3Iij4M
+- Sales funnel (жишээ): https://mnpdsolutions-my.sharepoint.com/:x:/g/personal/erdenemunkh_pdsolutions_mn/IQDY1zDjcnIYQZT4_Ck2ZYVcAVQjbf3c4iEhr1AfU9LMILs
+- Баримтын бүртгэл (жишээ), тендерийн самбарт: https://mnpdsolutions-my.sharepoint.com/:x:/g/personal/erdenemunkh_pdsolutions_mn/IQA_Zdiv4b-JRL2lFSH5K07qAUB26ybXcwPfP2a_TqjpyHY
+
+## Нийтлэх
+
+Сайт `gh-pages` салбараас бүтээгддэг. `main`-д оруулсан өөрчлөлтийг `gh-pages` руу мөн push хийнэ (`git push origin main:gh-pages`).

@@ -16435,7 +16435,7 @@ window.PDHolo = { nation: () => ({ inited: NT.inited, failed: NT.failed, on: NT.
     };
     const item = {
       name: 'Жишээ өгөгдөл (зохиомол)',
-      webUrl: null,
+      webUrl: 'https://mnpdsolutions-my.sharepoint.com/:x:/g/personal/erdenemunkh_pdsolutions_mn/IQAMBLWwPgofR6b8Mb11AHXxAZU40LMd3yNSerf7e3Iij4M',
       lastModifiedDateTime: new Date(now.getTime() - 3 * 3600 * 1000).toISOString(),
       lastModifiedBy: { user: { displayName: 'Жишээ' } },
     };
@@ -16463,10 +16463,13 @@ window.PD_TEST_HOOK = async function () { return window.PDFinDemo.build(); };
 .pd-demo-note button:hover { filter: brightness(.97); }
 .pd-demo-note .pd-demo-file { background: var(--ink, #101828); color: var(--panel, #ffffff); border-color: transparent; }
 .pd-demo-note button:focus-visible { outline: 2px solid var(--blue, #2f6fed); outline-offset: 2px; }
+.pd-demo-note .pd-demo-src { margin: -4px 0 11px; }
+.pd-demo-note .pd-demo-src a { color: var(--blue, #2f6fed); font-weight: 600; text-underline-offset: 2px; }
 </style>
 <div class="pd-demo-note" id="pd-demo-note" role="note" hidden>
   <b>Туршилтын хувилбар</b>
   <p>Төслийн самбарыг (газрын зураг, авлага, хуваарь, эрсдэл…) жишээ өгөгдлөөр харуулж байна. Бүх нэр, тоо зохиомол — хэсэг бүрийг дарж туршаад үзээрэй. Бодит Excel-ээр шалгах бол «Өөрийн Excel»-ийг дарна: файлыг зөвхөн таны хөтөч уншина, хаашаа ч илгээгдэхгүй.</p>
+  <p class="pd-demo-src">Ижил өгөгдөлтэй жишээ Excel: <a href="https://mnpdsolutions-my.sharepoint.com/:x:/g/personal/erdenemunkh_pdsolutions_mn/IQAMBLWwPgofR6b8Mb11AHXxAZU40LMd3yNSerf7e3Iij4M" target="_blank" rel="noopener">SharePoint дээр харах</a> · <a href="sample.xlsx" download="Төслийн нэгдсэн мэдээлэл (жишээ).xlsx">татах</a>. Бодит хувилбарыг Microsoft нэвтрэлттэй холбовол SharePoint дээрх Excel-ийг шууд уншина.</p>
   <div class="pd-demo-row"><button type="button" class="pd-demo-file">Өөрийн Excel сонгох</button><button type="button" class="pd-demo-ok">Ойлголоо</button></div>
 </div>
 <script>
