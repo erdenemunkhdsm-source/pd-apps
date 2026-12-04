@@ -130,6 +130,23 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- SQL-ээс өмнө бүртгүүлсэн, профайлгүй хэрэглэгчдэд профайл үүсгэнэ; хамгийн эхний нь админ болно
+insert into public.profiles (id, full_name, login, phone, email, unit, position, start_date, role, status)
+select u.id,
+       left(coalesce(u.raw_user_meta_data ->> 'full_name', ''), 120),
+       left(u.raw_user_meta_data ->> 'login', 120),
+       left(u.raw_user_meta_data ->> 'phone', 30),
+       case when u.email like 'utas%@pdsolutions.mn' then null else u.email end,
+       left(u.raw_user_meta_data ->> 'unit', 40),
+       left(u.raw_user_meta_data ->> 'position', 120),
+       case when (u.raw_user_meta_data ->> 'start_date') ~ '^\d{4}-\d{2}-\d{2}$' then (u.raw_user_meta_data ->> 'start_date')::date else current_date end,
+       'employee', 'pending'
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
+update public.profiles set role = 'admin', status = 'confirmed'
+where not exists (select 1 from public.profiles where role = 'admin')
+  and id = (select u.id from auth.users u join public.profiles p on p.id = u.id order by u.created_at limit 1);
+
 -- ---------------------------------------------------------------- ажилтны үйлдэл
 create or replace function public.update_my_profile(p_patch jsonb) returns public.profiles
 language plpgsql security definer set search_path = public as $$

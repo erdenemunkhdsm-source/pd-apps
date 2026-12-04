@@ -163,6 +163,23 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- SQL-ээс өмнө бүртгүүлсэн, профайлгүй хэрэглэгчдэд профайл үүсгэнэ; хамгийн эхний нь админ болно
+insert into public.profiles (id, full_name, login, phone, email, unit, position, start_date, role, status)
+select u.id,
+       left(coalesce(u.raw_user_meta_data -&gt;&gt; &#x27;full_name&#x27;, &#x27;&#x27;), 120),
+       left(u.raw_user_meta_data -&gt;&gt; &#x27;login&#x27;, 120),
+       left(u.raw_user_meta_data -&gt;&gt; &#x27;phone&#x27;, 30),
+       case when u.email like &#x27;utas%@pdsolutions.mn&#x27; then null else u.email end,
+       left(u.raw_user_meta_data -&gt;&gt; &#x27;unit&#x27;, 40),
+       left(u.raw_user_meta_data -&gt;&gt; &#x27;position&#x27;, 120),
+       case when (u.raw_user_meta_data -&gt;&gt; &#x27;start_date&#x27;) ~ &#x27;^\d{4}-\d{2}-\d{2}$&#x27; then (u.raw_user_meta_data -&gt;&gt; &#x27;start_date&#x27;)::date else current_date end,
+       &#x27;employee&#x27;, &#x27;pending&#x27;
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
+update public.profiles set role = &#x27;admin&#x27;, status = &#x27;confirmed&#x27;
+where not exists (select 1 from public.profiles where role = &#x27;admin&#x27;)
+  and id = (select u.id from auth.users u join public.profiles p on p.id = u.id order by u.created_at limit 1);
+
 -- ---------------------------------------------------------------- ажилтны үйлдэл
 create or replace function public.update_my_profile(p_patch jsonb) returns public.profiles
 language plpgsql security definer set search_path = public as $$
