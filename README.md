@@ -7,5 +7,6 @@
 - Инженерийн сорил, цахилгааны төсөл: https://erdenemunkhdsm-source.github.io/pd-apps/game/#elec
 - Инженерийн сорил, камерын төсөл: https://erdenemunkhdsm-source.github.io/pd-apps/game/#cctv
 - Тайлбар бичлэг (ХАБЭА, Инженерийн сорил): https://erdenemunkhdsm-source.github.io/pd-apps/video/
+- Шинэ ажилтны систем (хөтөлбөр, тайлан, карьер, ур чадвар): https://erdenemunkhdsm-source.github.io/pd-apps/ajiltan/
 
 Энэ repo-д бэлэн вэб файлууд байгаа бөгөөд GitHub Pages-ээр нийтлэгдэнэ.

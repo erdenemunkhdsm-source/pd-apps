@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='translate(17 17) scale(0.66)'><path fill='%23C80000' d='M54.26 0.18A50 50 0 0 0 35.2 97.76L35.2 87.16A40 40 0 0 1 54.26 10.23ZM45.74 99.82A50 50 0 0 0 64.8 2.24L64.8 12.84A40 40 0 0 1 45.74 89.77ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50ZM35.2 50A14.8 14.8 0 1 1 64.8 50A14.8 14.8 0 1 1 35.2 50ZM25 50V90H35.2V50ZM75 50V10H64.8V50Z'/></g></svg>">
+<link rel="stylesheet" href="../habea/fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=1796365621">
+<title>Системийг асаах — Шинэ ажилтны систем</title>
+<style>
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-content:center;font:700 15px 'Fira Sans Condensed',sans-serif}
+.steps b{font-weight:600}
+pre{background:#1C1D21;color:#EDEBE6;border-radius:12px;padding:14px;overflow:auto;max-height:340px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+code{background:var(--soft);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="max-width:760px"><svg class="lock" role="img" aria-label="Project Development Total Solution LLC" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><path fill="#c80000" d="M54.26 0.18A50 50 0 0 0 35.2 97.76L35.2 87.16A40 40 0 0 1 54.26 10.23ZM45.74 99.82A50 50 0 0 0 64.8 2.24L64.8 12.84A40 40 0 0 1 45.74 89.77ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50ZM35.2 50A14.8 14.8 0 1 1 64.8 50A14.8 14.8 0 1 1 35.2 50ZM25 50V90H35.2V50ZM75 50V10H64.8V50Z"/><path fill="#15171c" d="M127.8 19.9V6H134.1Q136 6 137.4 6.7Q138.8 7.3 139.5 8.4Q140.3 9.6 140.3 11.2Q140.3 12.7 139.5 13.9Q138.8 15 137.4 15.7Q136 16.3 134.1 16.3H130L131.7 14.6V19.9ZM131.7 15 130 13.2H133.9Q135.1 13.2 135.7 12.6Q136.3 12.1 136.3 11.2Q136.3 10.2 135.7 9.7Q135.1 9.1 133.9 9.1H130L131.7 7.3ZM143.2 19.9V6H149.4Q152.4 6 154 7.4Q155.7 8.8 155.7 11.2Q155.7 12.7 154.9 13.9Q154.2 15 152.8 15.6Q151.4 16.2 149.5 16.2H145.4L147.1 14.6V19.9ZM151.7 19.9 148.3 14.9H152.5L155.9 19.9ZM147.1 15 145.4 13.2H149.3Q150.5 13.2 151.1 12.7Q151.7 12.1 151.7 11.2Q151.7 10.2 151.1 9.7Q150.5 9.1 149.3 9.1H145.4L147.1 7.3ZM165.6 20.2Q163.9 20.2 162.5 19.6Q161.1 19.1 160.1 18.1Q159.1 17.2 158.5 15.8Q157.9 14.5 157.9 13Q157.9 11.4 158.5 10.1Q159.1 8.8 160.1 7.8Q161.1 6.8 162.5 6.3Q163.9 5.8 165.6 5.8Q167.3 5.8 168.7 6.3Q170.1 6.8 171.1 7.8Q172.1 8.8 172.7 10.1Q173.3 11.4 173.3 13Q173.3 14.5 172.7 15.8Q172.1 17.2 171.1 18.1Q170.1 19.1 168.7 19.6Q167.3 20.2 165.6 20.2ZM165.6 16.9Q166.4 16.9 167.1 16.7Q167.8 16.4 168.3 15.9Q168.8 15.3 169.1 14.6Q169.3 13.9 169.3 13Q169.3 12.1 169.1 11.3Q168.8 10.6 168.3 10.1Q167.8 9.6 167.1 9.3Q166.4 9 165.6 9Q164.8 9 164.1 9.3Q163.5 9.6 162.9 10.1Q162.4 10.6 162.1 11.3Q161.9 12.1 161.9 13Q161.9 13.9 162.1 14.6Q162.4 15.3 162.9 15.9Q163.4 16.4 164.1 16.7Q164.8 16.9 165.6 16.9ZM179.2 20.2Q177.7 20.2 176.4 19.7Q175.2 19.1 174.4 18.1L176.5 15.6Q177.1 16.3 177.7 16.7Q178.3 17 178.9 17Q180.6 17 180.6 15V9.1H175.9V6H184.5V14.8Q184.5 17.5 183.2 18.8Q181.8 20.2 179.2 20.2ZM188 19.9V6H198.8V9.1H191.9V16.9H199.1V19.9ZM191.6 14.3V11.4H198V14.3ZM209 20.2Q207.3 20.2 205.9 19.6Q204.6 19.1 203.5 18.2Q202.5 17.2 201.9 15.9Q201.4 14.6 201.4 13Q201.4 11.4 201.9 10.1Q202.5 8.7 203.5 7.8Q204.6 6.8 206 6.3Q207.3 5.8 209 5.8Q210.9 5.8 212.4 6.4Q213.9 7.1 214.9 8.4L212.4 10.6Q211.8 9.8 211 9.4Q210.2 9 209.2 9Q208.3 9 207.6 9.3Q206.9 9.6 206.4 10.1Q205.9 10.6 205.6 11.3Q205.3 12.1 205.3 13Q205.3 13.9 205.6 14.6Q205.9 15.3 206.4 15.9Q206.9 16.4 207.6 16.7Q208.3 16.9 209.2 16.9Q210.2 16.9 211 16.5Q211.8 16.1 212.4 15.3L214.9 17.6Q213.9 18.8 212.4 19.5Q210.9 20.2 209 20.2ZM220.3 19.9V9.1H216V6H228.4V9.1H224.2V19.9ZM127.8 43.9V30H134.3Q136.6 30 138.4 30.9Q140.1 31.7 141.1 33.3Q142.1 34.8 142.1 37Q142.1 39.1 141.1 40.6Q140.1 42.2 138.4 43Q136.6 43.9 134.3 43.9ZM131.7 40.8H134.2Q135.4 40.8 136.3 40.3Q137.1 39.9 137.6 39Q138.1 38.2 138.1 37Q138.1 35.8 137.6 34.9Q137.1 34.1 136.3 33.6Q135.4 33.2 134.2 33.2H131.7ZM144.9 43.9V30H155.8V33.1H148.8V40.9H156.1V43.9ZM148.5 38.3V35.4H155V38.3ZM163.3 43.9 157.4 30H161.6L166.6 42H164.1L169.2 30H173.1L167.2 43.9ZM175 43.9V30H185.9V33.1H178.9V40.9H186.1V43.9ZM178.6 38.3V35.4H185V38.3ZM189.1 43.9V30H193V40.8H199.6V43.9ZM209 44.2Q207.3 44.2 205.9 43.6Q204.5 43.1 203.4 42.1Q202.4 41.2 201.8 39.8Q201.2 38.5 201.2 37Q201.2 35.4 201.8 34.1Q202.4 32.8 203.4 31.8Q204.5 30.8 205.9 30.3Q207.3 29.8 208.9 29.8Q210.6 29.8 212 30.3Q213.4 30.8 214.5 31.8Q215.5 32.8 216.1 34.1Q216.6 35.4 216.6 37Q216.6 38.5 216.1 39.8Q215.5 41.2 214.5 42.1Q213.4 43.1 212 43.6Q210.6 44.2 209 44.2ZM208.9 40.9Q209.7 40.9 210.4 40.7Q211.1 40.4 211.6 39.9Q212.1 39.3 212.4 38.6Q212.7 37.9 212.7 37Q212.7 36.1 212.4 35.3Q212.1 34.6 211.6 34.1Q211.1 33.6 210.4 33.3Q209.7 33 208.9 33Q208.2 33 207.5 33.3Q206.8 33.6 206.3 34.1Q205.8 34.6 205.5 35.3Q205.2 36.1 205.2 37Q205.2 37.9 205.5 38.6Q205.8 39.3 206.3 39.9Q206.8 40.4 207.5 40.7Q208.2 40.9 208.9 40.9ZM219.5 43.9V30H225.8Q227.7 30 229.1 30.7Q230.5 31.3 231.2 32.4Q232 33.6 232 35.2Q232 36.7 231.2 37.9Q230.5 39 229.1 39.7Q227.7 40.3 225.8 40.3H221.7L223.4 38.6V43.9ZM223.4 39 221.7 37.2H225.6Q226.8 37.2 227.4 36.6Q228 36.1 228 35.2Q228 34.2 227.4 33.7Q226.8 33.1 225.6 33.1H221.7L223.4 31.3ZM234.9 43.9V30H238.1L243.8 39.5H242.1L247.7 30H251L251 43.9H247.4L247.4 35.5H248L243.8 42.5H242.1L237.8 35.5H238.5V43.9ZM254.6 43.9V30H265.4V33.1H258.4V40.9H265.7V43.9ZM258.2 38.3V35.4H264.6V38.3ZM268.7 43.9V30H271.9L279.5 39.3H278V30H281.8V43.9H278.6L271 34.7H272.5V43.9ZM288.4 43.9V33.1H284.1V30H296.5V33.1H292.3V43.9ZM130.7 67.9V57.1H126.5V54H138.9V57.1H134.7V67.9ZM148.1 68.2Q146.5 68.2 145.1 67.6Q143.7 67.1 142.6 66.1Q141.6 65.2 141 63.8Q140.4 62.5 140.4 61Q140.4 59.4 141 58.1Q141.6 56.8 142.6 55.8Q143.7 54.8 145.1 54.3Q146.5 53.8 148.1 53.8Q149.8 53.8 151.2 54.3Q152.6 54.8 153.7 55.8Q154.7 56.8 155.3 58.1Q155.8 59.4 155.8 61Q155.8 62.5 155.3 63.8Q154.7 65.2 153.7 66.1Q152.6 67.1 151.2 67.6Q149.8 68.2 148.1 68.2ZM148.1 64.9Q148.9 64.9 149.6 64.7Q150.3 64.4 150.8 63.9Q151.3 63.3 151.6 62.6Q151.9 61.9 151.9 61Q151.9 60.1 151.6 59.3Q151.3 58.6 150.8 58.1Q150.3 57.6 149.6 57.3Q148.9 57 148.1 57Q147.3 57 146.7 57.3Q146 57.6 145.5 58.1Q145 58.6 144.7 59.3Q144.4 60.1 144.4 61Q144.4 61.9 144.7 62.6Q145 63.3 145.5 63.9Q146 64.4 146.7 64.7Q147.3 64.9 148.1 64.9ZM161.6 67.9V57.1H157.4V54H169.8V57.1H165.6V67.9ZM170.4 67.9 176.5 54H180.4L186.5 67.9H182.4L177.6 56H179.2L174.4 67.9ZM173.7 65.2 174.8 62.3H181.5L182.5 65.2ZM188.4 67.9V54H192.3V64.8H199V67.9ZM132.6 92.2Q130.9 92.2 129.4 91.8Q127.8 91.3 126.8 90.7L128.1 87.8Q129 88.4 130.3 88.7Q131.5 89.1 132.7 89.1Q133.5 89.1 134 89Q134.5 88.8 134.7 88.6Q134.9 88.3 134.9 88Q134.9 87.5 134.5 87.2Q134.1 87 133.4 86.8Q132.7 86.6 131.8 86.4Q131 86.3 130.2 86Q129.3 85.7 128.6 85.3Q127.9 84.8 127.5 84.1Q127.1 83.4 127.1 82.2Q127.1 81 127.7 80Q128.4 79 129.8 78.4Q131.1 77.8 133.2 77.8Q134.6 77.8 135.9 78.1Q137.2 78.4 138.2 79L137 81.9Q136 81.3 135.1 81.1Q134.1 80.8 133.2 80.8Q132.4 80.8 131.9 81Q131.4 81.2 131.2 81.4Q130.9 81.7 130.9 82.1Q130.9 82.5 131.4 82.8Q131.8 83 132.5 83.2Q133.2 83.4 134 83.6Q134.9 83.7 135.7 84Q136.5 84.3 137.2 84.7Q137.9 85.2 138.4 85.9Q138.8 86.6 138.8 87.7Q138.8 88.9 138.1 89.9Q137.4 90.9 136.1 91.6Q134.7 92.2 132.6 92.2ZM148.4 92.2Q146.7 92.2 145.3 91.6Q143.9 91.1 142.9 90.1Q141.8 89.2 141.3 87.8Q140.7 86.5 140.7 85Q140.7 83.4 141.3 82.1Q141.8 80.8 142.9 79.8Q143.9 78.8 145.3 78.3Q146.7 77.8 148.4 77.8Q150.1 77.8 151.5 78.3Q152.9 78.8 153.9 79.8Q154.9 80.8 155.5 82.1Q156.1 83.4 156.1 85Q156.1 86.5 155.5 87.8Q154.9 89.2 153.9 90.1Q152.9 91.1 151.5 91.6Q150.1 92.2 148.4 92.2ZM148.4 88.9Q149.2 88.9 149.9 88.7Q150.5 88.4 151 87.9Q151.5 87.3 151.8 86.6Q152.1 85.9 152.1 85Q152.1 84.1 151.8 83.3Q151.5 82.6 151 82.1Q150.5 81.6 149.9 81.3Q149.2 81 148.4 81Q147.6 81 146.9 81.3Q146.2 81.6 145.7 82.1Q145.2 82.6 144.9 83.3Q144.6 84.1 144.6 85Q144.6 85.9 144.9 86.6Q145.2 87.3 145.7 87.9Q146.2 88.4 146.9 88.7Q147.6 88.9 148.4 88.9ZM158.9 91.9V78H162.9V88.8H169.5V91.9ZM178.2 92.2Q175.1 92.2 173.4 90.5Q171.7 88.8 171.7 85.7V78H175.6V85.6Q175.6 87.4 176.3 88.2Q177 88.9 178.2 88.9Q179.5 88.9 180.2 88.2Q180.8 87.4 180.8 85.6V78H184.7V85.7Q184.7 88.8 183 90.5Q181.3 92.2 178.2 92.2ZM191.1 91.9V81.1H186.8V78H199.3V81.1H195V91.9ZM201.5 91.9V78H205.5V91.9ZM216 92.2Q214.4 92.2 212.9 91.6Q211.5 91.1 210.5 90.1Q209.5 89.2 208.9 87.8Q208.3 86.5 208.3 85Q208.3 83.4 208.9 82.1Q209.5 80.8 210.5 79.8Q211.5 78.8 212.9 78.3Q214.4 77.8 216 77.8Q217.7 77.8 219.1 78.3Q220.5 78.8 221.5 79.8Q222.6 80.8 223.1 82.1Q223.7 83.4 223.7 85Q223.7 86.5 223.1 87.8Q222.6 89.2 221.5 90.1Q220.5 91.1 219.1 91.6Q217.7 92.2 216 92.2ZM216 88.9Q216.8 88.9 217.5 88.7Q218.2 88.4 218.7 87.9Q219.2 87.3 219.5 86.6Q219.8 85.9 219.8 85Q219.8 84.1 219.5 83.3Q219.2 82.6 218.7 82.1Q218.2 81.6 217.5 81.3Q216.8 81 216 81Q215.2 81 214.5 81.3Q213.9 81.6 213.4 82.1Q212.8 82.6 212.6 83.3Q212.3 84.1 212.3 85Q212.3 85.9 212.6 86.6Q212.8 87.3 213.4 87.9Q213.9 88.4 214.5 88.7Q215.2 88.9 216 88.9ZM226.6 91.9V78H229.8L237.4 87.3H235.9V78H239.8V91.9H236.5L228.9 82.7H230.4V91.9ZM249.9 91.9V78H253.8V88.8H260.4V91.9ZM262.7 91.9V78H266.7V88.8H273.3V91.9ZM282.5 92.2Q280.9 92.2 279.5 91.6Q278.1 91.1 277.1 90.2Q276 89.2 275.5 87.9Q274.9 86.6 274.9 85Q274.9 83.4 275.5 82.1Q276 80.7 277.1 79.8Q278.1 78.8 279.5 78.3Q280.9 77.8 282.5 77.8Q284.4 77.8 286 78.4Q287.5 79.1 288.5 80.4L286 82.6Q285.3 81.8 284.5 81.4Q283.7 81 282.7 81Q281.9 81 281.2 81.3Q280.5 81.6 279.9 82.1Q279.4 82.6 279.1 83.3Q278.9 84.1 278.9 85Q278.9 85.9 279.1 86.6Q279.4 87.3 279.9 87.9Q280.5 88.4 281.2 88.7Q281.9 88.9 282.7 88.9Q283.7 88.9 284.5 88.5Q285.3 88.1 286 87.3L288.5 89.6Q287.5 90.8 286 91.5Q284.4 92.2 282.5 92.2Z"/></svg><span class="appname">Шинэ ажилтны систем</span></div></header>
+<main><div class="wrap" style="max-width:760px">
+<h1 style="margin:6px 0 8px">Системийг асаах</h1>
+<p class="mut" style="margin-bottom:16px">Ажилтнууд утас эсвэл имэйл, нууц үгээр нэвтэрч, мэдээлэл нь нэг өгөгдлийн санд хадгалагдана. Өгөгдлийн санг Supabase дээр үнэгүй үүсгэнэ. 10 орчим минут.</p>
+<div class="card"><ol class="steps">
+<li><b>Supabase-д нэвтрэх.</b> <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> руу ороод «Continue with GitHub» дарна.</li>
+<li><b>Төсөл үүсгэх.</b> «New project»: нэр <code>pd-ajiltan</code>, бүс «Northeast Asia (Seoul)», өгөгдлийн сангийн нууц үгээ тэмдэглэж аваад «Create» дарна. 2 минут орчим хүлээнэ.</li>
+<li><b>Өгөгдлийн сан үүсгэх.</b> Зүүн цэсний «SQL Editor» → «New query». Доорх кодыг «Хуулах» товчоор хуулж буулгаад «Run» дарна. «Success» гарвал болсон.</li>
+<li><b>Имэйл баталгаажуулалтыг унтраах.</b> «Authentication» → «Sign In / Providers» → «Email» хэсэгт «Confirm email»-ийг унтрааж «Save» дарна. Ингэснээр утсаар бүртгүүлэх боломжтой болно.</li>
+<li><b>Түлхүүрээ илгээх.</b> «Project Settings» → «API Keys» (эсвэл дээд талын «Connect» товч)-оос <b>Project URL</b> болон <b>anon public</b> түлхүүрийг хуулж Claude-д илгээнэ. Anon түлхүүр нь хөтөчид зориулсан, нууц биш. «service_role» түлхүүрийг хэнд ч бүү өг.</li>
+<li><b>Анхны бүртгэл.</b> Систем асмагц хамгийн түрүүнд өөрөө бүртгүүлнэ: анхны хэрэглэгч Админ болно. Бүртгэлийн код <code>PD2026</code>; дараа нь «Хүний нөөц» хэсгээс солино.</li>
+</ol></div>
+<div class="card"><div class="row between" style="margin-bottom:10px"><h2>SQL код</h2><button class="btn" id="copy" type="button">Хуулах</button></div>
+<pre id="sql">-- PD Solutions — Шинэ ажилтны систем: Supabase өгөгдлийн сан
+-- Supabase → SQL Editor → New query → энэ бүх текстийг буулгаад Run дарна.
+-- Дахин ажиллуулж болно: хүснэгт, өгөгдөл устахгүй.
+
+create extension if not exists pgcrypto with schema extensions;
+
+-- ---------------------------------------------------------------- хүснэгтүүд
+create table if not exists public.app_settings (
+  key   text primary key,
+  value text not null
+);
+insert into public.app_settings (key, value) values (&#x27;signup_code&#x27;, &#x27;PD2026&#x27;)
+on conflict (key) do nothing;
+
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users (id) on delete cascade,
+  full_name   text not null default &#x27;&#x27;,
+  login       text,
+  phone       text,
+  email       text,
+  unit        text,
+  position    text,
+  level       text check (level is null or level ~ &#x27;^L([1-9]|10)$&#x27;),
+  manager_id  uuid references public.profiles (id) on delete set null,
+  role        text not null default &#x27;employee&#x27; check (role in (&#x27;employee&#x27;, &#x27;manager&#x27;, &#x27;hr&#x27;, &#x27;admin&#x27;)),
+  status      text not null default &#x27;pending&#x27; check (status in (&#x27;pending&#x27;, &#x27;probation&#x27;, &#x27;extended&#x27;, &#x27;confirmed&#x27;, &#x27;left&#x27;)),
+  start_date  date,
+  created_at  timestamptz not null default now()
+);
+create index if not exists profiles_manager_idx on public.profiles (manager_id);
+
+create table if not exists public.checklist (
+  user_id  uuid not null references public.profiles (id) on delete cascade,
+  item     text not null,
+  done_at  timestamptz not null default now(),
+  primary key (user_id, item)
+);
+
+create table if not exists public.reports (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references public.profiles (id) on delete cascade,
+  kind         text not null check (kind in (&#x27;week1&#x27;, &#x27;month1&#x27;)),
+  answers      jsonb not null default &#x27;{}&#x27;::jsonb,
+  self_scores  jsonb,
+  status       text not null default &#x27;draft&#x27; check (status in (&#x27;draft&#x27;, &#x27;submitted&#x27;, &#x27;reviewed&#x27;)),
+  submitted_at timestamptz,
+  review       jsonb,
+  reviewed_by  uuid references public.profiles (id) on delete set null,
+  reviewed_at  timestamptz,
+  updated_at   timestamptz not null default now(),
+  unique (user_id, kind)
+);
+
+create table if not exists public.assessments (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  period      text not null,
+  scores      jsonb not null,
+  kpi         numeric not null check (kpi &gt;= 0 and kpi &lt;= 150),
+  years       numeric not null check (years &gt;= 0),
+  total       numeric not null,
+  note        text,
+  created_by  uuid references public.profiles (id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists assessments_user_idx on public.assessments (user_id);
+
+-- ---------------------------------------------------------------- туслах функц (RLS-ийн давталтаас сэргийлж security definer)
+create or replace function public.is_hr() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select role in (&#x27;hr&#x27;, &#x27;admin&#x27;) from public.profiles where id = auth.uid()), false)
+$$;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select role = &#x27;admin&#x27; from public.profiles where id = auth.uid()), false)
+$$;
+
+create or replace function public.my_manager_id() returns uuid
+language sql stable security definer set search_path = public as $$
+  select manager_id from public.profiles where id = auth.uid()
+$$;
+
+create or replace function public.is_manager_of(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = p_user and manager_id = auth.uid())
+$$;
+
+-- ---------------------------------------------------------------- шинэ хэрэглэгч бүртгэгдэхэд
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  meta      jsonb := coalesce(new.raw_user_meta_data, &#x27;{}&#x27;::jsonb);
+  v_code    text;
+  v_first   boolean;
+  v_email   text;
+  v_start   date;
+begin
+  select value into v_code from public.app_settings where key = &#x27;signup_code&#x27;;
+  if v_code is not null and v_code &lt;&gt; &#x27;&#x27; and coalesce(meta -&gt;&gt; &#x27;code&#x27;, &#x27;&#x27;) &lt;&gt; v_code then
+    raise exception &#x27;signup_code_invalid&#x27;;
+  end if;
+
+  select not exists (select 1 from public.profiles where role = &#x27;admin&#x27;) into v_first;
+  v_email := case when new.email like &#x27;utas%@pdsolutions.mn&#x27; then null else new.email end;
+  begin
+    v_start := nullif(meta -&gt;&gt; &#x27;start_date&#x27;, &#x27;&#x27;)::date;
+  exception when others then
+    v_start := null;
+  end;
+
+  insert into public.profiles (id, full_name, login, phone, email, unit, position, start_date, role, status)
+  values (
+    new.id,
+    left(coalesce(meta -&gt;&gt; &#x27;full_name&#x27;, &#x27;&#x27;), 120),
+    left(meta -&gt;&gt; &#x27;login&#x27;, 120),
+    left(meta -&gt;&gt; &#x27;phone&#x27;, 30),
+    v_email,
+    left(meta -&gt;&gt; &#x27;unit&#x27;, 40),
+    left(meta -&gt;&gt; &#x27;position&#x27;, 120),
+    coalesce(v_start, current_date),
+    case when v_first then &#x27;admin&#x27; else &#x27;employee&#x27; end,
+    case when v_first then &#x27;confirmed&#x27; else &#x27;pending&#x27; end
+  );
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------- ажилтны үйлдэл
+create or replace function public.update_my_profile(p_patch jsonb) returns public.profiles
+language plpgsql security definer set search_path = public as $$
+declare r public.profiles;
+begin
+  if auth.uid() is null then raise exception &#x27;not_signed_in&#x27;; end if;
+  update public.profiles set
+    full_name = coalesce(left(p_patch -&gt;&gt; &#x27;full_name&#x27;, 120), full_name),
+    phone     = coalesce(left(p_patch -&gt;&gt; &#x27;phone&#x27;, 30), phone),
+    position  = coalesce(left(p_patch -&gt;&gt; &#x27;position&#x27;, 120), position)
+  where id = auth.uid()
+  returning * into r;
+  return r;
+end $$;
+
+create or replace function public.save_my_report(p_kind text, p_answers jsonb, p_self jsonb, p_submit boolean)
+returns public.reports
+language plpgsql security definer set search_path = public as $$
+declare r public.reports;
+begin
+  if auth.uid() is null then raise exception &#x27;not_signed_in&#x27;; end if;
+  if p_kind not in (&#x27;week1&#x27;, &#x27;month1&#x27;) then raise exception &#x27;bad_kind&#x27;; end if;
+  select * into r from public.reports where user_id = auth.uid() and kind = p_kind;
+  if found and r.status = &#x27;reviewed&#x27; then raise exception &#x27;already_reviewed&#x27;; end if;
+  insert into public.reports as rp (user_id, kind, answers, self_scores, status, submitted_at, updated_at)
+  values (auth.uid(), p_kind, coalesce(p_answers, &#x27;{}&#x27;::jsonb), p_self,
+          case when p_submit then &#x27;submitted&#x27; else &#x27;draft&#x27; end,
+          case when p_submit then now() end, now())
+  on conflict (user_id, kind) do update set
+    answers      = excluded.answers,
+    self_scores  = excluded.self_scores,
+    status       = case when p_submit then &#x27;submitted&#x27; else rp.status end,
+    submitted_at = case when p_submit then now() else rp.submitted_at end,
+    updated_at   = now()
+  returning * into r;
+  return r;
+end $$;
+
+-- ---------------------------------------------------------------- удирдлага, Хүний нөөцийн үйлдэл
+create or replace function public.review_report(p_id uuid, p_review jsonb) returns public.reports
+language plpgsql security definer set search_path = public as $$
+declare r public.reports;
+begin
+  select * into r from public.reports where id = p_id;
+  if not found then raise exception &#x27;not_found&#x27;; end if;
+  if not (public.is_hr() or public.is_manager_of(r.user_id)) then raise exception &#x27;forbidden&#x27;; end if;
+  if r.status = &#x27;draft&#x27; then raise exception &#x27;not_submitted&#x27;; end if;
+  update public.reports set
+    review = p_review, status = &#x27;reviewed&#x27;, reviewed_by = auth.uid(), reviewed_at = now(), updated_at = now()
+  where id = p_id
+  returning * into r;
+  return r;
+end $$;
+
+create or replace function public.add_assessment(p_user uuid, p_period text, p_scores jsonb, p_kpi numeric, p_years numeric, p_note text)
+returns public.assessments
+language plpgsql security definer set search_path = public as $$
+declare
+  r public.assessments;
+  v_points numeric;
+  v_skill  numeric;
+  v_exp    numeric;
+  v_total  numeric;
+begin
+  if not (public.is_hr() or public.is_manager_of(p_user)) then raise exception &#x27;forbidden&#x27;; end if;
+  select coalesce(sum(least(greatest(value::numeric, 1), 5)), 0) into v_points
+  from jsonb_each_text(coalesce(p_scores, &#x27;{}&#x27;::jsonb));
+  v_skill := least(greatest(30 + 2 * v_points, 0), 100);
+  v_exp := case when p_years &lt; 1 then 20 when p_years &lt; 2 then 50 when p_years &lt; 3 then 70 when p_years &lt; 5 then 85 else 100 end;
+  v_total := round(0.4 * v_skill + 0.4 * least(p_kpi, 100) + 0.2 * v_exp, 1);
+  insert into public.assessments (user_id, period, scores, kpi, years, total, note, created_by)
+  values (p_user, left(p_period, 20), p_scores, p_kpi, p_years, v_total, left(p_note, 2000), auth.uid())
+  returning * into r;
+  return r;
+end $$;
+
+create or replace function public.admin_update_profile(p_id uuid, p_patch jsonb) returns public.profiles
+language plpgsql security definer set search_path = public as $$
+declare
+  r public.profiles;
+  v_manager uuid;
+begin
+  if not public.is_hr() then raise exception &#x27;forbidden&#x27;; end if;
+  if not public.is_admin() and (
+       (p_patch ? &#x27;role&#x27; and (p_patch -&gt;&gt; &#x27;role&#x27;) = &#x27;admin&#x27;)
+       or exists (select 1 from public.profiles where id = p_id and role = &#x27;admin&#x27;)) then
+    raise exception &#x27;forbidden&#x27;;
+  end if;
+  if p_patch ? &#x27;manager_id&#x27; then
+    v_manager := nullif(p_patch -&gt;&gt; &#x27;manager_id&#x27;, &#x27;&#x27;)::uuid;
+    if v_manager = p_id then raise exception &#x27;self_manager&#x27;; end if;
+  end if;
+  update public.profiles set
+    full_name  = coalesce(left(p_patch -&gt;&gt; &#x27;full_name&#x27;, 120), full_name),
+    phone      = coalesce(left(p_patch -&gt;&gt; &#x27;phone&#x27;, 30), phone),
+    unit       = coalesce(left(p_patch -&gt;&gt; &#x27;unit&#x27;, 40), unit),
+    position   = coalesce(left(p_patch -&gt;&gt; &#x27;position&#x27;, 120), position),
+    level      = case when p_patch ? &#x27;level&#x27; then nullif(p_patch -&gt;&gt; &#x27;level&#x27;, &#x27;&#x27;) else level end,
+    manager_id = case when p_patch ? &#x27;manager_id&#x27; then v_manager else manager_id end,
+    role       = coalesce(p_patch -&gt;&gt; &#x27;role&#x27;, role),
+    status     = coalesce(p_patch -&gt;&gt; &#x27;status&#x27;, status),
+    start_date = case when p_patch ? &#x27;start_date&#x27; then nullif(p_patch -&gt;&gt; &#x27;start_date&#x27;, &#x27;&#x27;)::date else start_date end
+  where id = p_id
+  returning * into r;
+  if v_manager is not null then
+    update public.profiles set role = &#x27;manager&#x27; where id = v_manager and role = &#x27;employee&#x27;;
+  end if;
+  return r;
+end $$;
+
+create or replace function public.admin_set_password(p_id uuid, p_password text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_hr() then raise exception &#x27;forbidden&#x27;; end if;
+  if not public.is_admin() and exists (select 1 from public.profiles where id = p_id and role = &#x27;admin&#x27;) then
+    raise exception &#x27;forbidden&#x27;;
+  end if;
+  if length(coalesce(p_password, &#x27;&#x27;)) &lt; 6 then raise exception &#x27;weak_password&#x27;; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_password, extensions.gen_salt(&#x27;bf&#x27;)), updated_at = now()
+  where id = p_id;
+end $$;
+
+create or replace function public.get_signup_code() returns text
+language sql stable security definer set search_path = public as $$
+  select case when public.is_hr() then (select value from public.app_settings where key = &#x27;signup_code&#x27;) end
+$$;
+
+create or replace function public.set_signup_code(p_code text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception &#x27;forbidden&#x27;; end if;
+  insert into public.app_settings (key, value) values (&#x27;signup_code&#x27;, coalesce(p_code, &#x27;&#x27;))
+  on conflict (key) do update set value = excluded.value;
+end $$;
+
+-- ---------------------------------------------------------------- эрхийн хамгаалалт (RLS)
+alter table public.app_settings enable row level security;
+alter table public.profiles     enable row level security;
+alter table public.checklist    enable row level security;
+alter table public.reports      enable row level security;
+alter table public.assessments  enable row level security;
+
+revoke all on public.app_settings, public.profiles, public.checklist, public.reports, public.assessments from anon, authenticated;
+grant select on public.profiles, public.reports, public.assessments to authenticated;
+grant select, insert, delete on public.checklist to authenticated;
+
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles for select to authenticated
+  using (id = auth.uid() or manager_id = auth.uid() or id = public.my_manager_id() or public.is_hr());
+
+drop policy if exists checklist_read on public.checklist;
+create policy checklist_read on public.checklist for select to authenticated
+  using (user_id = auth.uid() or public.is_manager_of(user_id) or public.is_hr());
+drop policy if exists checklist_insert on public.checklist;
+create policy checklist_insert on public.checklist for insert to authenticated
+  with check (user_id = auth.uid());
+drop policy if exists checklist_delete on public.checklist;
+create policy checklist_delete on public.checklist for delete to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists reports_read on public.reports;
+create policy reports_read on public.reports for select to authenticated
+  using (user_id = auth.uid() or public.is_manager_of(user_id) or public.is_hr());
+
+drop policy if exists assessments_read on public.assessments;
+create policy assessments_read on public.assessments for select to authenticated
+  using (user_id = auth.uid() or public.is_manager_of(user_id) or public.is_hr());
+
+revoke all on function public.is_hr(), public.is_admin(), public.my_manager_id(), public.is_manager_of(uuid),
+  public.update_my_profile(jsonb), public.save_my_report(text, jsonb, jsonb, boolean),
+  public.review_report(uuid, jsonb), public.add_assessment(uuid, text, jsonb, numeric, numeric, text),
+  public.admin_update_profile(uuid, jsonb), public.admin_set_password(uuid, text),
+  public.get_signup_code(), public.set_signup_code(text) from public, anon;
+grant execute on function public.is_hr(), public.is_admin(), public.my_manager_id(), public.is_manager_of(uuid),
+  public.update_my_profile(jsonb), public.save_my_report(text, jsonb, jsonb, boolean),
+  public.review_report(uuid, jsonb), public.add_assessment(uuid, text, jsonb, numeric, numeric, text),
+  public.admin_update_profile(uuid, jsonb), public.admin_set_password(uuid, text),
+  public.get_signup_code(), public.set_signup_code(text) to authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+</pre>
+<p class="small mut" style="margin-top:8px">Файлаар: <a href="schema.sql" download>schema.sql</a>. Дахин ажиллуулахад өгөгдөл устахгүй.</p></div>
+<p><a href="./">← Систем рүү буцах</a></p>
+</div></main>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var t = document.getElementById('sql').textContent, b = this;
+  var done = function () { b.textContent = 'Хуулагдлаа'; setTimeout(function () { b.textContent = 'Хуулах'; }, 2000); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { select(); }); else select();
+  function select() { var r = document.createRange(); r.selectNodeContents(document.getElementById('sql')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Сонгогдлоо: хуулна уу'; }
+});
+</script>
+</body>
+</html>
