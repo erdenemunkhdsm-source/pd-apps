@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тендерийн самбар</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a tender team: calm, quick to read, exact
+   IDEA a departures board: every tender leaves at its closing time and moves through four stops, Шинэ → Бэлтгэж байна → Бэлэн → Илгээсэн
+   PICTURE the board itself: tenders grouped by how soon they close, a big countdown and a four-step track on each; details slide in as a sheet
+   COLOUR PD red band across the top, white ground, near-black ink, warm grey; red marks urgency and the one main action, black marks ready
+   TYPE Inter 800 for the title and countdown figures, Inter 400/600 for text, tabular figures
+   LAYOUT laptop: red band with title and two actions, tabs and search, one column of wide rows, sheet from the right; phone: rows stack with the action full width, sheet full screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#141414,#f0f0f0);--mut:light-dark(#5e636a,#a4a9af);--line:light-dark(#e5e5e5,#2d2f33);--soft:light-dark(#f6f5f4,#1b1c1f);--red:light-dark(#c80000,#ff5b4f);--band:light-dark(#c80000,#7d0f0f);--redsoft:light-dark(#fdecea,#361613);--btn:light-dark(#c80000,#d42a1f);--fill:light-dark(#141414,#f0f0f0);--onfill:light-dark(#ffffff,#121315);--edge:light-dark(#c9c9c9,#45484d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html.lock{overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,30px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:inherit}
+.hero{background:var(--band);color:#fff}
+.hgrid{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.025em;margin:0;font-weight:800}
+.sync{margin:8px 0 0;font-size:14px;color:rgba(255,255,255,.88)}
+.hacts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ink{background:var(--fill);border-color:var(--fill);color:var(--onfill)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mut);padding:0 10px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.white{background:#fff;border-color:#fff;color:#b00000}
+.btn.outw{background:transparent;border-color:rgba(255,255,255,.75);color:#fff}
+.btn.outw:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.btn.big{width:100%;min-height:52px;font-size:16px;margin-top:16px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.hero :focus-visible{outline-color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font:inherit;font-size:15px;font-weight:600;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tab span{font-weight:500;color:var(--mut);margin-left:7px;font-variant-numeric:tabular-nums}
+.tab[aria-selected=true]{background:var(--fill);border-color:var(--fill);color:var(--onfill)}
+.tab[aria-selected=true] span{color:inherit;opacity:.7}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;line-height:1.45}
+.search{flex:0 1 300px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.note{border-left:3px solid var(--red);background:var(--redsoft);padding:10px 12px;border-radius:8px;font-size:14px;margin:14px 0 0}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:15px;line-height:1.3;font-weight:700}
+.gh span{font-weight:500;color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.gh.hot{color:var(--red);border-color:var(--red)}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--soft)}
+.row.hot{background:linear-gradient(90deg,var(--redsoft),transparent 60%)}
+.cd b{display:block;font-size:42px;line-height:.95;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cd b.w{font-size:21px;line-height:1.1;letter-spacing:-.01em}
+.cd em{display:block;font-style:normal;font-size:14px;font-weight:600;margin-top:3px}
+.cd small{display:block;font-size:13px;color:var(--mut);margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd.hot b,.cd.hot em{color:var(--red)}
+.cd.dim b{color:var(--mut)}
+.hit{all:unset;display:block;cursor:pointer;border-radius:4px}
+.hit h3{margin:0;font-size:18px;line-height:1.3;font-weight:600;text-wrap:pretty}
+.row:hover .hit h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.num{font-weight:600;color:var(--ink);margin-right:8px;font-variant-numeric:tabular-nums}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:13px}
+.trk{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.seg{display:inline-flex;gap:3px;flex:none}
+.seg i{width:20px;height:6px;border-radius:3px;background:var(--line)}
+.seg i.on{background:var(--fill)}
+.seg i.now{background:var(--red)}
+.trk.bad{color:var(--red)}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--edge);white-space:nowrap;font-weight:500}
+.tag.h{background:var(--fill);border-color:var(--fill);color:var(--onfill)}
+.tag.l,.tag.x{color:var(--mut);border-color:var(--line)}
+.act{display:flex;justify-content:flex-end}
+.empty{color:var(--mut);padding:32px 8px;margin:0}
+dialog{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:100%;max-height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog::backdrop{background:rgba(12,12,12,.5)}
+.sheet{display:flex;flex-direction:column;height:100%}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:18px 20px 16px;border-bottom:1px solid var(--line)}
+.shead p{margin:0;font-size:14px;color:var(--mut)}
+.shead h2{margin:4px 0 0;font-size:24px;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.due{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;padding:3px 10px;border-radius:10px;background:var(--soft);font-variant-numeric:tabular-nums}
+.due.hot{background:var(--redsoft);color:var(--red)}
+.x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;font-size:30px;line-height:1;color:var(--mut)}
+.x:hover{background:var(--soft);color:var(--ink)}
+.x:focus-visible{outline:2px solid var(--red)}
+.sbody{flex:1;overflow-y:auto;padding:20px 20px 32px;overscroll-behavior:contain}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+.card.ok{border:2px solid var(--fill)}
+.card h3{margin:0 0 6px;font-size:19px;line-height:1.25}
+.lead{margin:0 0 14px;color:var(--mut);font-size:15px}
+.drop{display:grid;place-items:center;align-content:center;gap:4px;min-height:132px;padding:16px;border:2px dashed var(--edge);border-radius:12px;background:var(--soft);text-align:center;cursor:pointer;margin:0;font-weight:400}
+.drop b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.drop span{font-size:14px;color:var(--mut)}
+.drop:hover,.drop.over{border-color:var(--red);background:var(--redsoft)}
+.drop.has{border-style:solid;border-color:var(--fill);background:var(--bg)}
+.drop:focus-within{outline:2px solid var(--red);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0 10px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+.field{margin-top:12px}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.err{color:var(--red)}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}
+dl.facts dt{color:var(--mut)}
+dl.facts dd{margin:0;overflow-wrap:anywhere}
+.sec{margin-top:24px}
+.sec h4,.lt{margin:14px 0 6px;font-size:16px}
+.sec>h4:first-child{margin-top:0}
+.sec p{margin:10px 0 0}
+.sbody ul{margin:4px 0 10px;padding-left:20px}
+.sbody li{margin:3px 0}
+.alert{border-left:3px solid var(--red);background:var(--redsoft);padding:10px 12px;border-radius:8px;font-size:14px;margin:0 0 16px}
+.minor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+.minor input{flex:1 1 200px;width:auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.span2{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.how{border-top:1px solid var(--line);color:var(--mut);font-size:15px;margin-top:28px}
+.howg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.howg p{margin:0}
+.howg b{display:block;color:var(--ink);margin-bottom:4px;font-size:16px}
+@media(min-width:900px){dialog{left:auto;width:620px;border-left:1px solid var(--line)}}
+@media(max-width:760px){.howg{grid-template-columns:1fr}.search{flex:1 1 100%}}
+@media(max-width:640px){.row{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:14px 4px;align-items:start}.act{grid-column:1/-1}.act .btn{width:100%}.cd b{font-size:34px}.cd b.w{font-size:18px}.grid2{grid-template-columns:1fr}.shead h2{font-size:21px}.shead{padding:14px 16px}.sbody{padding:16px 16px 28px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:slide .22s ease-out}@keyframes slide{from{transform:translateX(28px);opacity:0}}}
+</style>
+
+<meta name="description" content="Тендерийн самбар: оролцож болох тендерүүд, хаах хугацаа, материал бэлтгэлийн явц. Демо хувилбар, бүх тендер зохиомол.">
+<meta name="theme-color" content="#c80000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Тендер">
+<script>
+/* Демо горим (GitHub Pages хуулбар). Энд Claude, багийн нийтлэг өгөгдлийн сан, AI байхгүй тул
+   window.claude-ийг энэ хөтөчийн localStorage дээр дуурайлгана. Бүх тендер зохиомол.
+   «Материал бэлдүүлэх» дарахад Claude-ийн бэлтгэлийг ~20 секундэд дуурайлгаж харуулна. */
+(function () {
+  var KEY = 'pd-tender-demo-v1', UB = 8 * 3600e3, DAY = 864e5;
+  function iso(ms) { return new Date(ms + UB).toISOString().slice(0, 19) + '+08:00'; }
+  function at(days, h, m) { var d = Math.floor((Date.now() + UB) / DAY) + days; return iso(d * DAY - UB + (h * 60 + (m || 0)) * 6e4); }
+  function ago(min) { return iso(Date.now() - min * 6e4); }
+  function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+
+  function seed() {
+    var T = {};
+    T['demo-01'] = {
+      number: 'ЖШ/2026120401', title: 'Аймгийн төвийн хяналтын камерын системийг өргөтгөх, II үе шат',
+      buyer: 'Аймгийн Засаг даргын Тамгын газар (жишээ)', funding: 'Орон нутгийн төсөв', fit: 'Өндөр',
+      fitNote: 'Камержуулалт, VMS, Дата төвтэй холболт нь ПД-ийн гол чиглэл.', closesAt: at(1, 10, 0),
+      budget: '1 240 000 000 ₮', bidSecurity: '12 400 000 ₮', docsHow: 'tender.gov.mn-ээс, үйлчилгээний хөлс 35 000 ₮',
+      scope: '48 цэгт IP камер, 2 NVR, VMS суурилуулж, шилэн кабелиар Дата төвтэй холбоно.',
+      qual: 'Сүүлийн 3 жилд ижил төстэй 2 гэрээ, жилийн борлуулалт 1,5 тэрбум ₮-өөс багагүй, үйлдвэрлэгчийн зөвшөөрөл (MAF).',
+      status: 'new', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 26),
+      ai: { verdict: 'Оролцох', by: 'auto', at: ago(60 * 25),
+        reasons: ['Камер, NVR, VMS-ийн ажил ПД-ийн гол чиглэлтэй давхцана.', 'Dahua-ийн албан ёсны дистрибьютер тул үйлдвэрлэгчийн зөвшөөрөл авахад хялбар.', 'Аймаг, дүүргийн камержуулалтын туршлагатай.'],
+        risks: ['Хаах хугацаа ойрхон: банкны баталгааг өнөөдөр захиална.', 'Борлуулалтын шаардлагыг санхүүгийн тайлангаар шалгана.'],
+        checklist: ['Тендерийн баталгаа 12,4 сая ₮', 'Үйлдвэрлэгчийн зөвшөөрөл (Dahua MAF)', 'Ижил төстэй 2 гэрээ, акт', '2023–2025 оны санхүүгийн тайлан', 'Тусгай зөвшөөрөл (холбоо, цахилгаан)', 'Техникийн нийцлийн хүснэгт'] }
+    };
+    T['demo-02'] = {
+      number: 'ЖШ/2026120402', title: 'Ерөнхий боловсролын сургуулийн галын дохиоллын систем шинэчлэх',
+      buyer: 'Дүүргийн Боловсролын хэлтэс (жишээ)', funding: 'Улсын төсөв', fit: 'Дунд',
+      fitNote: 'Галын дохиоллын угсралт хийдэг; хаягжуулалттай системийн гэрчилгээг шалгана.', closesAt: at(5, 11, 0),
+      budget: '386 500 000 ₮', bidSecurity: '3 865 000 ₮', docsHow: 'tender.gov.mn-ээс, хөлсгүй',
+      scope: '3 байрны хаягжуулалттай галын дохиолол: мэдрэгч, самбар, кабель, туршилт тохируулга.',
+      status: 'new', source: 'Гараар', addedBy: 'u-bat', addedAt: ago(60 * 5)
+    };
+    T['demo-03'] = {
+      number: 'ЖШ/2026120403', title: 'Спорт ордны гадна LED дэлгэц нийлүүлэх, угсрах',
+      buyer: 'Спорт ордон ХХК (жишээ)', funding: 'Хувийн', fit: 'Өндөр',
+      fitNote: 'LED дэлгэц нийлүүлж угсардаг; төмөр бүтцийг туслан гүйцэтгэгчээр.', closesAt: at(9, 14, 0),
+      budget: '520 000 000 ₮', bidSecurity: 'Шаардлагагүй', scope: 'P6 гадна LED дэлгэц 12×6 м, удирдлагын систем, төмөр бүтэц.',
+      status: 'needs-info', source: 'Гараар', addedBy: 'u-bat', addedAt: ago(60 * 30),
+      request: { by: 'u-bat', at: ago(60 * 20), tbbLink: 'Solution requests / LED_ТББ.docx', tbbAssetId: null, tbbName: null, product: 'LED дэлгэц P6', price: null, note: null },
+      package: { message: 'ТББ-ийн техникийн тодорхойлолт (Хавсралт 3) файлд алга. Pixel pitch, гэрэлтэлтийн шаардлагыг тодруулах эсвэл ТББ-ээ бүтнээр нь хавсаргана уу.' }
+    };
+    T['demo-04'] = {
+      number: 'ЖШ/2026120404', title: 'Шуурхай удирдлагын төвийн видео хана, дуудлагын систем',
+      buyer: 'Онцгой байдлын газар (жишээ)', funding: 'Улсын төсөв', fit: 'Өндөр', closesAt: at(12, 10, 0),
+      budget: '2 150 000 000 ₮', bidSecurity: '21 500 000 ₮', docsHow: 'tender.gov.mn-ээс, үйлчилгээний хөлс 50 000 ₮',
+      scope: '3×4 LCD видео хана, удирдлагын сервер, дуудлага хүлээн авах 8 ажлын байр.',
+      status: 'requested', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 50),
+      request: { by: 'u-bat', at: ago(95), tbbLink: null, tbbAssetId: 'demo-asset-1', tbbName: 'ТББ_видео_хана.pdf', product: 'Dahua LCD видео хана, сервер', price: 'Өртөг дээр 15%', note: 'Зөвхөн 1-р багцад оролцоно' }
+    };
+    T['demo-05'] = {
+      number: 'ЖШ/2026120405', title: 'Нэгдсэн эмнэлгийн дотоод сүлжээ, серверийн өрөө шинэчлэх',
+      buyer: 'Аймгийн Нэгдсэн эмнэлэг (жишээ)', funding: 'АХБ', fit: 'Дунд', closesAt: at(15, 16, 0),
+      budget: '410 000 ам.доллар', bidSecurity: '8 000 ам.доллар', docsHow: 'АХБ-ны төслийн нэгжээс имэйлээр',
+      scope: 'Cat6A бүтэцлэгдсэн кабель, сүлжээний төхөөрөмж, серверийн өрөөний UPS, хөргөлт.',
+      status: 'preparing', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 70),
+      request: { by: 'u-saraa', at: ago(60 * 4), tbbLink: null, tbbAssetId: 'demo-asset-2', tbbName: 'ADB_bidding_document.pdf', product: null, price: null, note: null },
+      package: { startedAt: ago(35) }
+    };
+    T['demo-06'] = {
+      number: 'ЖШ/2026120406', title: 'Их сургуулийн нэвтрэх хяналт, цаг бүртгэлийн систем',
+      buyer: 'Их сургууль (жишээ)', funding: 'Хувийн', fit: 'Өндөр', closesAt: at(3, 12, 0),
+      budget: '298 000 000 ₮', bidSecurity: '2 980 000 ₮',
+      scope: '24 хаалганд царай таних терминал, турникет, төвлөрсөн удирдлагын програм.',
+      status: 'ready', source: 'Гараар', addedBy: 'u-saraa', addedAt: ago(60 * 75),
+      request: { by: 'u-saraa', at: ago(60 * 30), tbbLink: null, tbbAssetId: 'demo-asset-3', tbbName: 'ТББ_нэвтрэх_хяналт.pdf', product: 'Dahua царай таних терминал', price: 'Үнийн файл SharePoint-д', note: null },
+      package: { startedAt: ago(60 * 28), preparedAt: ago(60 * 27), files: [],
+        summary: 'Маягт 1–7, техникийн нийцлийн хүснэгт, үнийн хуваарь, ажлын төлөвлөгөө, үйлдвэрлэгчийн зөвшөөрлийн хүсэлт бэлэн. Тусгай зөвшөөрөл, санхүүгийн тайланг баримтын баазаас авсан.',
+        gaps: ['Ижил төстэй гэрээний нэг нь 2022 оных: «сүүлийн 3 жил» шаардлагад багтах эсэхийг шалгана.'],
+        todo: ['Маягтуудад гарын үсэг, тамга дарах', 'Банкнаас тендерийн баталгаа авах (2 980 000 ₮)', 'Dahua-аас MAF-ыг гарын үсэгтэй авах', 'Хугацаанаас өмнө илгээх'] }
+    };
+    T['demo-07'] = {
+      number: 'ЖШ/2026120407', title: 'Гудамж, талбайн гэрэлтүүлгийн угсралт',
+      buyer: 'Дүүргийн Засаг даргын Тамгын газар (жишээ)', funding: 'Орон нутгийн төсөв', fit: 'Дунд', closesAt: at(6, 10, 0),
+      budget: '640 000 000 ₮', bidSecurity: '6 400 000 ₮', scope: '2,4 км гудамжинд LED гэрэлтүүлэг, кабель шугам, удирдлагын шүүгээ.',
+      status: 'submitted', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 120),
+      package: { preparedAt: ago(60 * 50), files: [], summary: 'Материал бүрэн бэлтгэгдэж, хугацаанд нь илгээгдсэн.', gaps: [], todo: [] },
+      submittedAt: ago(60 * 20), submittedBy: 'u-bat'
+    };
+    T['demo-08'] = {
+      number: null, title: 'Сумдын төвийн камержуулалт, 2027 он',
+      buyer: 'Аймгийн Засаг даргын Тамгын газар (жишээ)', funding: 'Орон нутгийн төсөв', fit: 'Өндөр', closesAt: null,
+      fitNote: 'Худалдан авах ажиллагааны 2027 оны төлөвлөгөөнд туссан; 2-р улиралд зарлагдах төлөвтэй.',
+      scope: '12 сумын төвд камер, холболт, хяналтын төв.', status: 'forecast', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 48)
+    };
+    T['demo-09'] = {
+      number: 'ЖШ/2026120409', title: 'Орон сууцны лифт нийлүүлэх, угсрах',
+      buyer: 'Орон сууцны хороолол ХХК (жишээ)', funding: 'Хувийн', fit: 'Бага', closesAt: at(8, 11, 0),
+      budget: '1 900 000 000 ₮', scope: '6 блокт зорчигчийн лифт 12 ширхэг.',
+      status: 'skipped', skipReason: 'Лифтний үйлдвэрлэгчийн дилерийн эрх байхгүй.', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 90)
+    };
+    T['demo-10'] = {
+      number: 'ЖШ/2026112810', title: 'Соёлын төвийн дуут мэдээлэл, зарлан мэдээлэх систем',
+      buyer: 'Соёлын төв (жишээ)', funding: 'Улсын төсөв', fit: 'Өндөр', closesAt: at(-3, 10, 0),
+      budget: '145 000 000 ₮', scope: 'Чанга яригч, өсгөгч, зарлан мэдээлэх пульт.', status: 'new', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 200)
+    };
+    T['demo-11'] = {
+      number: 'ЖШ/WB-2026-11', title: 'Сумын эрүүл мэндийн төвүүдийн сүлжээ, видео хурлын төхөөрөмж',
+      buyer: 'Эрүүл мэндийн салбарын төсөл (жишээ)', funding: 'Дэлхийн банк', fit: 'Дунд', closesAt: at(25, 15, 0),
+      budget: '1 200 000 ам.доллар', bidSecurity: '24 000 ам.доллар', docsHow: 'Дэлхийн банкны STEP системээс',
+      scope: '30 сумын эрүүл мэндийн төвд дотоод сүлжээ, видео хурлын төхөөрөмж.',
+      status: 'new', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 30),
+      ai: { verdict: 'Нөхцөлтэй', by: 'auto', at: ago(60 * 29),
+        reasons: ['Сүлжээ, видео хурлын ажил ПД-ийн чиглэлд багтана.', 'Олон улсын тендерийн маягтыг англиар бөглөнө.'],
+        risks: ['Олон улсын ижил төстэй гэрээний шаардлага хүрэхгүй байж болзошгүй: түншлэлээр оролцохыг шалгана.', 'Үнийн санал ам.доллараар: ханшийн эрсдэл.'],
+        checklist: ['Түншлэлийн гэрээ (шаардлагатай бол)', 'Англи хэлээрх маягтууд', 'Санхүүгийн чадавхын нотолгоо', 'Ижил төстэй гэрээ, акт'] }
+    };
+    T['demo-12'] = {
+      number: 'ЖШ/UNDP-2026-12', title: 'Цаг уурын автомат станцын нарны тэжээлийн систем',
+      buyer: 'НҮБ-ын хөгжлийн төсөл (жишээ)', funding: 'НҮБ', fit: 'Дунд', closesAt: at(18, 17, 0),
+      budget: '95 000 ам.доллар', scope: '15 станцад нарны хавтан, батарей, цэнэг хянагч суурилуулна.',
+      status: 'new', source: 'Claude', addedBy: 'auto', addedAt: ago(60 * 10)
+    };
+    return { tenders: T, meta: { sync: { lastScanAt: ago(170) } } };
+  }
+
+  var store = null;
+  try { store = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { store = null; }
+  if (!store || !store.tenders) store = seed();
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignore */ } }
+  persist();
+
+  var subs = [];
+  function colSnap(name) {
+    var c = store[name] || {};
+    return { docs: Object.keys(c).map(function (id) { return { id: id, data: function () { return clone(c[id]); } }; }), metadata: { fromCache: false } };
+  }
+  function docSnap(p) { var d = (store[p[0]] || {})[p[1]]; return { id: p[1], exists: !!d, data: function () { return clone(d); } }; }
+  function fire(s) { try { s.cb(s.col ? colSnap(s.col) : docSnap(s.doc)); } catch (e) { console.error(e); } }
+  function notify() { subs.slice().forEach(function (s) { setTimeout(function () { fire(s); }, 0); }); }
+  function listen(s) { subs.push(s); setTimeout(function () { fire(s); }, 120); return function () { var i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  function docRef(path) {
+    var p = String(path).split('/');
+    return {
+      onSnapshot: function (cb) { return listen({ doc: p, cb: cb }); },
+      get: function () { return Promise.resolve(docSnap(p)); },
+      set: function (v) { (store[p[0]] = store[p[0]] || {})[p[1]] = clone(v) || {}; persist(); notify(); return Promise.resolve(); },
+      update: function (v) {
+        var c = store[p[0]] = store[p[0]] || {}, d = c[p[1]];
+        if (!d) return Promise.reject(Object.assign(new Error('not found'), { code: 'not_found' }));
+        Object.keys(v || {}).forEach(function (k) { d[k] = clone(v[k]); });
+        if (v && v.status === 'requested') d._sim = Date.now();
+        persist(); notify(); return Promise.resolve();
+      }
+    };
+  }
+  var db = { collection: function (name) { return { onSnapshot: function (cb) { return listen({ col: name, cb: cb }); } }; }, doc: docRef };
+
+  var NAMES = { 'demo-me': 'Та (демо)', 'u-bat': 'Батболд (жишээ)', 'u-saraa': 'Сараа (жишээ)' };
+  var user = {
+    me: function () { return Promise.resolve({ id: 'demo-me', name: NAMES['demo-me'] }); },
+    can: function () { return Promise.resolve(true); },
+    profiles: function (ids) { var o = {}; (ids || []).forEach(function (id) { o[id] = { name: NAMES[id] || 'Хамт олны гишүүн' }; }); return Promise.resolve(o); }
+  };
+  // Файлыг хаашаа ч илгээхгүй: демо зөвхөн файлын нэрийг тэмдэглэнэ.
+  var assets = { upload: function () { return new Promise(function (r) { setTimeout(function () { r({ id: 'demo-asset-' + Date.now().toString(36) }); }, 600); }); } };
+
+  function pkg(t) {
+    var r = t.request || {}, hasTbb = !!(r.tbbName || r.tbbLink), gaps = [];
+    if (!hasTbb) gaps.push('ТББ хавсаргаагүй тул шалгуур, техникийн шаардлагыг бүрэн тулгаж чадсангүй.');
+    if (!r.price) gaps.push('Үнийн мэдээлэл өгөөгүй тул үнийн хуваарь хоосон, тэмдэглэгээтэй гарсан.');
+    gaps.push('Ижил төстэй гэрээний актын хуулбарыг баримтын баазаас нэмж оруулна уу.');
+    return {
+      startedAt: (t.package && t.package.startedAt) || iso(Date.now() - 15000), preparedAt: iso(Date.now()), files: [],
+      summary: hasTbb
+        ? 'Демо: ТББ-д тулгуурлан маягт 1–7, техникийн нийцлийн хүснэгт, үнийн хуваарь, checklist, албан бичгүүдийг бэлтгэв. Бодит хувилбарт эдгээр файл OneDrive-ын «Тендер бэлтгэл» хавтсанд үүсч, энд холбоос нь гарна.'
+        : 'Демо: урилгад тулгуурласан checklist, ТББ авах хүсэлт, үйлдвэрлэгчийн зөвшөөрлийн (MAF) хүсэлтийг бэлтгэв. Бодит хувилбарт файлууд OneDrive-ын «Тендер бэлтгэл» хавтсанд үүснэ.',
+      gaps: gaps,
+      todo: ['Маягтуудад гарын үсэг, тамга дарах', 'Банкнаас тендерийн баталгаа авах', 'Үйлдвэрлэгчийн зөвшөөрөл (MAF) авах', 'Хугацаанаас өмнө илгээх']
+    };
+  }
+  function tick() {
+    var c = store.tenders || {}, now = Date.now(), ch = false;
+    Object.keys(c).forEach(function (id) {
+      var t = c[id];
+      if (!t || !t._sim) return;
+      if (t.status === 'requested') { if (now - t._sim > 6000) { t.status = 'preparing'; t.package = { startedAt: iso(now) }; t._sim = now; ch = true; } }
+      else if (t.status === 'preparing') { if (now - t._sim > 14000) { t.package = pkg(t); t.status = 'ready'; delete t._sim; ch = true; } }
+      else { delete t._sim; ch = true; }
+    });
+    if (ch) { persist(); notify(); }
+  }
+  setInterval(tick, 2000);
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    try { var s = JSON.parse(e.newValue || 'null'); if (s && s.tenders) store = s; } catch (x) { /* ignore */ }
+    notify();
+  });
+
+  var api = { db: db, user: user, sample: null, assets: assets };
+  window.claude = { use: function (n) { return Promise.resolve(api[n] || null); } };
+  window.PD_TENDER_DEMO = { reset: function () { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } location.reload(); } };
+})();
+</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Тендерийн самбар</h1>
+      <p class="sync" id="sync">Өгөгдөл ачаалж байна…</p>
+    </div>
+    <div class="hacts">
+      <a class="btn outw" href="https://mnpdsolutions-my.sharepoint.com/personal/erdenemunkh_pdsolutions_mn/_layouts/15/Doc.aspx?sourcedoc=%7B51645E38-FBFA-449B-9AE9-F1F3610C9ABD%7D&amp;file=%D0%91%D0%B0%D1%80%D0%B8%D0%BC%D1%82%D1%8B%D0%BD%20%D0%B1%D2%AF%D1%80%D1%82%D0%B3%D1%8D%D0%BB.xlsx&amp;action=default&amp;mobileredirect=true" target="_blank" rel="noopener">Баримтын бааз</a>
+      <button class="btn white" id="addBtn" type="button">Тендер нэмэх</button>
+    </div>
+  </div>
+</header>
+<style>.demo-bar{background:#fff0b8;color:#5c4300;font:500 14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px max(4vw,16px);border-bottom:1px solid #f0d77a}.demo-bar .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}.demo-bar b{font-weight:700}.demo-bar button{font:inherit;font-weight:600;color:#5c4300;background:transparent;border:1px solid #d6b445;border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;white-space:nowrap}.demo-bar button:hover{background:rgba(255,255,255,.45)}</style>
+<div class="demo-bar" role="note"><div class="wrap"><span><b>Демо хувилбар.</b> Бүх тендер зохиомол; мэдээлэл зөвхөн энэ хөтөчид хадгалагдана. «Материал бэлдүүлэх» дарвал Claude-ийн бэлтгэлийг 20 орчим секундэд дуурайлгаж харуулна. AI-аар урилга унших, үнэлэх нь энд ажиллахгүй.</span><button type="button" onclick="window.PD_TENDER_DEMO&amp;&amp;PD_TENDER_DEMO.reset()">Жишээг сэргээх</button></div></div>
+
+
+<main class="band">
+  <div class="wrap">
+    <div class="bar"><div class="tabs" id="tabs" role="tablist" aria-label="Ангилал"></div><input class="search" id="q" type="search" placeholder="Хайх: нэр, дугаар, захиалагч" aria-label="Хайх"></div>
+    <p class="note" id="note" hidden></p>
+    <div id="board"></div>
+    <p class="empty" id="empty" hidden></p>
+  </div>
+</main>
+
+<footer class="band how">
+  <div class="wrap howg">
+    <p><b>Тендер хаанаас ирдэг вэ</b>Claude Даваа, Лхагва, Баасан гарагийн 07:41-д АХБ, Дэлхийн банк, НҮБ, НОМИН зэрэг эх сурвалжаас ПД-д тохирох тендерийг хайж нэмнэ. Улсын тендерийг (tender.gov.mn) «Тендер нэмэх»-ээр урилгын текстийг хуулж оруулна.</p>
+    <p><b>Материал хэрхэн бэлддэг вэ</b>Тендерээ нээгээд ТББ-ээ хавсаргана. Claude ажлын өдрүүдэд 09:47, 13:47, 16:47-д баримтын баазаас нотолгоог авч маягт, checklist, нийцлийн хүснэгт, үнийн хуваарь, захидлуудыг OneDrive-ын «Тендер бэлтгэл» хавтсанд бэлдэнэ.</p>
+    <p><b>Танд үлдэх ажил</b>Гарын үсэг, тамга, банкны баталгаа, үйлдвэрлэгчийн зөвшөөрөл, банкны шинэ тодорхойлолт, илгээлт. Компанид байхгүй туршлага, тоо баримтыг Claude зохиохгүй: шалгуур хүрэхгүй бол урьдчилж хэлнэ.</p>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="sheet">
+    <div class="shead"><div id="dHead"></div><button class="x" id="dClose" type="button" aria-label="Хаах">×</button></div>
+    <div class="sbody" id="sbody">
+      <div id="dView"></div>
+      <section id="addView" hidden>
+        <p class="lead">Урилгын текстийг бүхэлд нь хуулж тавиад «AI-аар бөглөх» дарна. Холбоос дангаараа хангалтгүй: AI сайт нээж чадахгүй.</p>
+        <label for="fRaw">Урилгын текст</label>
+        <textarea id="fRaw" rows="7" placeholder="Тендерийн урилгын текстийг энд тавина…"></textarea>
+        <div class="btns"><button type="button" class="btn" id="parseBtn">AI-аар бөглөх</button><span class="hint" id="parseMsg" style="margin:0"></span></div>
+        <form id="addForm" class="card" style="margin-top:18px" novalidate>
+          <div class="grid2">
+            <div class="field span2" style="margin-top:0"><label for="fTitle">Тендерийн нэр</label><input id="fTitle" type="text" autocomplete="off"></div>
+            <div class="field"><label for="fNumber">Дугаар</label><input id="fNumber" type="text" autocomplete="off" placeholder="ж: ЧДХААА/20260102080"></div>
+            <div class="field"><label for="fBuyer">Захиалагч</label><input id="fBuyer" type="text" autocomplete="off"></div>
+            <div class="field"><label for="fFunding">Санхүүжилт</label><select id="fFunding"></select></div>
+            <div class="field"><label for="fFit">ПД-д тохирох байдал</label><select id="fFit"><option value="">—</option><option>Өндөр</option><option>Дунд</option><option>Бага</option></select></div>
+            <div class="field"><label for="fDate">Хаах огноо</label><input id="fDate" type="date"></div>
+            <div class="field"><label for="fTime">Цаг (УБ)</label><input id="fTime" type="time"></div>
+            <div class="field"><label for="fBudget">Төсөвт өртөг</label><input id="fBudget" type="text" autocomplete="off"></div>
+            <div class="field"><label for="fSecurity">Тендерийн баталгаа</label><input id="fSecurity" type="text" autocomplete="off"></div>
+            <div class="field span2"><label for="fUrl">Холбоос</label><input id="fUrl" type="url" autocomplete="off" placeholder="https://"></div>
+            <div class="field span2"><label for="fDocs">Баримт бичиг авах</label><input id="fDocs" type="text" autocomplete="off" placeholder="ж: tender.gov.mn-ээс, үйлчилгээний хөлс 35,000₮"></div>
+            <div class="field span2"><label for="fScope">Хамрах хүрээ</label><input id="fScope" type="text" autocomplete="off"></div>
+            <div class="field span2"><label for="fNote">Тохирлын тайлбар</label><input id="fNote" type="text" autocomplete="off"></div>
+          </div>
+          <p class="hint" id="addMsg"></p>
+          <div class="btns"><button type="submit" class="btn primary" id="saveBtn">Хадгалах</button><button type="button" class="btn ghost" id="addCancel">Болих</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const UB = 8 * 3600e3, DAY = 864e5;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const safeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u.trim())) ? u.trim() : '';
+const host = u => { try { return safeUrl(u) ? new URL(u).hostname.replace(/^www\./, '') : ''; } catch (e) { return ''; } };
+const pad = n => String(n).padStart(2, '0');
+const WD = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+const TABS = [['open','Нээлттэй'], ['work','Бэлтгэж буй'], ['ready','Бэлэн'], ['soon','Удахгүй'], ['done','Архив']];
+const EMPTY = {open:'Нээлттэй тендер алга. Шинэ тендер олдвол энд гарна.', work:'Бэлтгэж буй тендер алга. Нээлттэй тендерээс «Бэлдүүлэх» дарж эхлүүлнэ.', ready:'Бэлэн материал алга.', soon:'Удахгүй зарлагдах тендер алга.', done:'Архив хоосон.'};
+const FUNDS = ['Улсын төсөв', 'Орон нутгийн төсөв', 'АХБ', 'Дэлхийн банк', 'НҮБ', 'Хувийн', 'Бусад'];
+const FITS = ['Өндөр', 'Дунд', 'Бага'];
+const PREP = {days:[1,2,3,4,5], times:[[9,47],[13,47],[16,47]]};
+const SCAN = {days:[1,3,5], times:[[7,41]]};
+const REG = 'https://mnpdsolutions-my.sharepoint.com/personal/erdenemunkh_pdsolutions_mn/_layouts/15/Doc.aspx?sourcedoc=%7B51645E38-FBFA-449B-9AE9-F1F3610C9ABD%7D&file=%D0%91%D0%B0%D1%80%D0%B8%D0%BC%D1%82%D1%8B%D0%BD%20%D0%B1%D2%AF%D1%80%D1%82%D0%B3%D1%8D%D0%BB.xlsx&action=default&mobileredirect=true';
+const PROFILE = '«Прожект Девелопмент Тотал Солюшн» ХХК (ПД Солюшн), Улаанбаатар: барилга, цахилгаан угсралт, сул гүйдэл, мэдээллийн технологийн системийн интеграци; 55+ ажилтан, 70% нь инженер. Dahua Technology-ийн Монгол дахь албан ёсны дистрибьютер (хяналтын камер, NVR/VMS, AI видео аналитик, нэвтрэх хяналт, дохиолол, LED дэлгэц). FARIZON (Geely) арилжааны тээврийн хэрэгслийн албан ёсны импортлогч. Аймаг, дүүргийн камержуулалт, онцгой байдлын байгууллагын систем, LED дэлгэц, галын дохиолол, сүлжээ, серверийн ажлын туршлагатай.';
+
+const S = {docs:[], meta:null, tab:'open', q:'', open:null, mode:null, loaded:false, busy:{}, tbb:null, up:null, skipFor:null, parsedDocs:null, more:false};
+let db = null, user = null, sample = null, assets = null, canWrite = null, meId = null, loadTimer = null;
+const dlg = $('#dlg');
+
+const ubDay = ms => Math.floor((ms + UB) / DAY);
+const ubParts = ms => { const d = new Date(ms + UB); return {y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), wd:d.getUTCDay(), h:d.getUTCHours(), mi:d.getUTCMinutes()}; };
+const closeMs = t => { const v = Date.parse(t.closesAt || ''); return isNaN(v) ? null : v; };
+const daysLeft = t => { const c = closeMs(t); return c == null ? null : ubDay(c) - ubDay(Date.now()); };
+const expired = t => { const c = closeMs(t); return c != null && c < Date.now(); };
+const isActive = t => !['skipped','closed','forecast','submitted'].includes(t.status || 'new') && !expired(t);
+const fitKey = f => f === 'Өндөр' ? 'h' : f === 'Дунд' ? 'm' : f === 'Бага' ? 'l' : 'x';
+const nowIso = () => new Date(Date.now() + UB).toISOString().slice(0, 19) + '+08:00';
+const whenText = iso => { const v = Date.parse(iso || ''); if (isNaN(v)) return ''; const p = ubParts(v); return p.y + '.' + pad(p.m) + '.' + pad(p.d) + ' ' + pad(p.h) + ':' + pad(p.mi); };
+const relWhen = iso => { const v = Date.parse(iso || ''); if (isNaN(v)) return ''; const p = ubParts(v), d = ubDay(v) - ubDay(Date.now()); return (d === 0 ? 'өнөөдөр' : d === -1 ? 'өчигдөр' : pad(p.m) + '.' + pad(p.d)) + ' ' + pad(p.h) + ':' + pad(p.mi); };
+const arr = (v, n) => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).slice(0, n) : [];
+
+function nextSlot(cfg) {
+  const now = Date.now();
+  for (let a = 0; a < 9; a++) {
+    const base = ubDay(now) + a, wd = new Date(base * DAY).getUTCDay();
+    if (!cfg.days.includes(wd)) continue;
+    for (const [h, m] of cfg.times) { const t = base * DAY - UB + (h * 60 + m) * 6e4; if (t > now) return t; }
+  }
+  return null;
+}
+function slotText(t) {
+  if (!t) return '';
+  const p = ubParts(t), d = ubDay(t) - ubDay(Date.now());
+  return (d === 0 ? 'өнөөдөр' : d === 1 ? 'маргааш' : WD[p.wd] + ' гарагийн') + ' ' + pad(p.h) + ':' + pad(p.mi);
+}
+function who(uid) {
+  if (!uid) return 'Хэн нэгэн';
+  if (uid === 'auto') return 'Claude';
+  if (uid === 'manual') return 'Гараар';
+  return '<span data-uid="' + esc(uid) + '">Хамт олны гишүүн</span>';
+}
+function errText(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument') return 'Энэ үйлдлийг хийх эрх танд алга, эсвэл өгөгдөл буруу байна.';
+  if (c === 'resource_exhausted' || c === 'rate_limited') return 'Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.';
+  if (c === 'quota_exceeded') return 'Өгөгдлийн сангийн хязгаар дүүрсэн байна.';
+  if (c === 'revoked') return 'Энэ хуудсанд хандах эрх цуцлагдсан байна.';
+  return 'Түр алдаа гарлаа. Дахин оролдоно уу.';
+}
+function aiErr(e) {
+  const c = e && e.code;
+  if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)) { sample = null; $('#parseBtn').hidden = true; return 'AI ашиглах зөвшөөрөл олгогдоогүй байна.'; }
+  if (c === 'rate_limited') return 'AI-ын хязгаарт хүрлээ. Түр хүлээгээд дахин оролдоно уу.';
+  if (c === 'invalid_json' || c === 'empty_completion') return 'AI-ын хариуг уншиж чадсангүй. Дахин оролдоно уу.';
+  if (c === 'prompt_too_large') return 'Текст хэт урт байна. Урилгын гол хэсгийг л тавина уу.';
+  if (c === 'cancelled') return '';
+  return 'AI түр ажиллахгүй байна. Дахин оролдоно уу.';
+}
+function showNote(t) { const n = $('#note'); n.textContent = t; n.hidden = !t; }
+
+function inTab(t, k) {
+  const s = t.status || 'new';
+  if (k === 'open') return isActive(t);
+  if (k === 'work') return ['requested','preparing','needs-info'].includes(s);
+  if (k === 'ready') return ['ready','submitted'].includes(s);
+  if (k === 'soon') return s === 'forecast';
+  return ['skipped','closed'].includes(s) || (expired(t) && s !== 'forecast');
+}
+function matches(t) {
+  const q = S.q.trim().toLowerCase();
+  return [t.title, t.number, t.buyer, t.funding, t.scope].some(v => String(v || '').toLowerCase().includes(q));
+}
+function sorted(list, dir) {
+  return list.slice().sort((a, b) => {
+    const ca = closeMs(a.data), cb = closeMs(b.data);
+    if (ca == null && cb == null) return String(a.data.title || '').localeCompare(String(b.data.title || ''));
+    if (ca == null) return 1;
+    if (cb == null) return -1;
+    return dir * (ca - cb);
+  });
+}
+
+function renderSync() {
+  if (!S.loaded) return;
+  const parts = [];
+  if (S.meta && S.meta.lastScanAt) parts.push('Сүүлд хайсан ' + relWhen(S.meta.lastScanAt));
+  parts.push('дараагийн хайлт ' + slotText(nextSlot(SCAN)));
+  parts.push('материал бэлтгэх ээлж ' + slotText(nextSlot(PREP)));
+  const s = parts.join(' · ');
+  $('#sync').textContent = s.charAt(0).toUpperCase() + s.slice(1);
+}
+function renderTabs() {
+  const searching = !!S.q.trim();
+  $('#tabs').innerHTML = TABS.map(([k, t]) => '<button type="button" class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (!searching && S.tab === k) + '">' + t + '<span>' + S.docs.filter(d => inTab(d.data, k)).length + '</span></button>').join('');
+}
+
+function cdHTML(t) {
+  const c = closeMs(t), dl = daysLeft(t), s = t.status || 'new';
+  if (c == null) return '<div class="cd dim"><b>—</b><small>' + (s === 'forecast' ? 'огноо гараагүй' : 'огноогүй') + '</small></div>';
+  const p = ubParts(c), date = pad(p.m) + '.' + pad(p.d) + ', ' + pad(p.h) + ':' + pad(p.mi);
+  if (expired(t)) return '<div class="cd dim"><b class="w">Хаагдсан</b><small>' + date + '</small></div>';
+  const live = !['submitted','skipped','closed'].includes(s);
+  if (dl <= 1) return '<div class="cd' + (live ? ' hot' : '') + '"><b class="w">' + (dl === 0 ? 'Өнөөдөр' : 'Маргааш') + '</b><small>' + date + '</small></div>';
+  return '<div class="cd' + (live && dl <= 3 ? ' hot' : '') + '"><b>' + dl + '</b><em>хоног</em><small>' + date + '</small></div>';
+}
+function trackHTML(t) {
+  const s = t.status || 'new';
+  if (s === 'forecast') return '<span class="tag">Удахгүй зарлагдана</span>';
+  if (s === 'skipped') return '<span class="tag l">Оролцохгүй</span>';
+  if (s === 'closed') return '<span class="tag l">Хаагдсан</span>';
+  const idx = {new:0, requested:1, preparing:1, 'needs-info':1, ready:2, submitted:3}[s] ?? 0, going = idx === 1;
+  const lab = {new:'Шинэ', requested:'Хүсэлт илгээсэн', preparing:'Claude бэлтгэж байна', 'needs-info':'Мэдээлэл дутуу', ready:'Материал бэлэн', submitted:'Илгээсэн'}[s] || s;
+  let seg = '';
+  for (let i = 0; i < 4; i++) seg += '<i class="' + (i < idx || (i === idx && !going) ? 'on' : i === idx ? 'now' : '') + '"></i>';
+  return '<span class="trk' + (s === 'needs-info' ? ' bad' : '') + '"><span class="seg" aria-hidden="true">' + seg + '</span>' + esc(lab) + '</span>';
+}
+function actHTML(d) {
+  const t = d.data, s = t.status || 'new', exp = expired(t);
+  if ((s === 'ready' || s === 'submitted') && t.package && safeUrl(t.package.folderUrl)) return '<a class="btn ink" href="' + esc(t.package.folderUrl) + '" target="_blank" rel="noopener">Материал нээх</a>';
+  if (canWrite !== false && !exp && ['new','forecast'].includes(s)) return '<button type="button" class="btn primary" data-act="prep">Бэлдүүлэх</button>';
+  if (canWrite !== false && !exp && s === 'needs-info') return '<button type="button" class="btn primary" data-act="prep">Мэдээлэл нэмэх</button>';
+  return '<button type="button" class="btn" data-act="open">' + (['requested','preparing'].includes(s) ? 'Явц харах' : 'Дэлгэрэнгүй') + '</button>';
+}
+function rowHTML(d) {
+  const t = d.data, s = t.status || 'new', dl = daysLeft(t);
+  const hot = !expired(t) && dl != null && dl <= 3 && ['new','requested','preparing','needs-info','ready'].includes(s);
+  const meta = [t.buyer, t.funding].filter(Boolean).map(esc).join(' · ');
+  const fit = t.fit ? '<span class="tag ' + fitKey(t.fit) + '">Тохирол ' + esc(String(t.fit).toLowerCase()) + '</span>' : '';
+  const ai = t.ai && t.ai.verdict ? '<span class="tag">AI: ' + esc(t.ai.verdict) + '</span>' : '';
+  return '<li class="row' + (hot ? ' hot' : '') + '" data-id="' + esc(d.id) + '">' + cdHTML(t)
+    + '<div><button type="button" class="hit" data-act="open"><h3>' + esc(t.title || 'Нэргүй тендер') + '</h3></button>'
+    + '<p class="meta">' + (t.number ? '<span class="num">' + esc(t.number) + '</span>' : '') + meta + '</p>'
+    + '<div class="line">' + trackHTML(t) + fit + ai + '</div></div>'
+    + '<div class="act">' + actHTML(d) + '</div></li>';
+}
+function groupHTML(title, items, hot) {
+  return '<h2 class="gh' + (hot ? ' hot' : '') + '">' + esc(title) + '<span>' + items.length + '</span></h2><ol class="list">' + items.map(rowHTML).join('') + '</ol>';
+}
+function renderBoard() {
+  const box = $('#board'), em = $('#empty');
+  if (!S.loaded) { box.innerHTML = ''; em.hidden = false; em.textContent = 'Өгөгдөл ачаалж байна…'; return; }
+  let html = '', n = 0;
+  if (S.q.trim()) {
+    const items = sorted(S.docs.filter(d => matches(d.data)), 1);
+    n = items.length;
+    if (n) html = groupHTML('Бүх ангиллаас олдсон', items);
+  } else {
+    const items = sorted(S.docs.filter(d => inTab(d.data, S.tab)), S.tab === 'done' ? -1 : 1);
+    n = items.length;
+    if (S.tab === 'open') {
+      const g = [['Энэ 7 хоногт хаагдана', []], ['Дараагийн 2 долоо хоногт', []], ['Цаашид', []], ['Хаах огноо тодорхойгүй', []]];
+      for (const d of items) { const x = daysLeft(d.data); (x == null ? g[3] : x <= 7 ? g[0] : x <= 21 ? g[1] : g[2])[1].push(d); }
+      html = g.filter(x => x[1].length).map(x => groupHTML(x[0], x[1], x === g[0])).join('');
+    } else if (n) html = groupHTML(TABS.find(x => x[0] === S.tab)[1], items);
+  }
+  box.innerHTML = html;
+  em.hidden = n > 0;
+  if (!n) em.textContent = !S.docs.length ? 'Одоогоор тендер алга. «Тендер нэмэх» дарж эхний тендерээ оруулна уу.' : S.q.trim() ? 'Хайлтад тохирох тендер алга.' : EMPTY[S.tab];
+  resolveNames();
+}
+
+function list(title, a) {
+  return Array.isArray(a) && a.length ? '<h4 class="lt">' + title + '</h4><ul>' + a.slice(0, 10).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+}
+function headHTML(d) {
+  const t = d.data, c = closeMs(t), dl = daysLeft(t), exp = expired(t);
+  const top = [t.number, t.buyer].filter(Boolean).map(esc).join(' · ');
+  let due;
+  if (c != null) {
+    const p = ubParts(c), rel = exp ? 'Хаагдсан' : dl === 0 ? 'Өнөөдөр хаагдана' : dl === 1 ? 'Маргааш хаагдана' : dl + ' хоног үлдсэн';
+    due = '<span class="due' + (!exp && dl <= 3 ? ' hot' : '') + '">' + rel + ' · ' + pad(p.m) + '.' + pad(p.d) + ' ' + WD[p.wd] + ' ' + pad(p.h) + ':' + pad(p.mi) + '</span>';
+  } else due = '<span class="due">' + (t.status === 'forecast' ? 'Хаах огноо гараагүй' : 'Хаах огноо тодорхойгүй') + '</span>';
+  return '<p>' + top + '</p><h2 id="dTitle">' + esc(t.title || 'Нэргүй тендер') + '</h2>' + due;
+}
+function reqSummary(r) {
+  const rows = [['ТББ', r.tbbName || r.tbbLink || 'хавсаргаагүй'], ['Бараа, брэнд', r.product], ['Үнэ', r.price], ['Тэмдэглэл', r.note]].filter(x => x[1]);
+  return '<dl class="facts">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+}
+function formHTML(d) {
+  if (canWrite === false) return '<div class="card"><p class="lead" style="margin:0">Танд энэ самбарт бичих эрх алга.</p></div>';
+  const r = d.data.request || {}, busy = S.busy[d.id] === 'req';
+  const f = S.tbb && S.tbb.id === d.id ? S.tbb : null, up = S.up && S.up.id === d.id ? S.up : null;
+  let drop = '';
+  if (assets) {
+    const name = f ? f.name : (r.tbbName || '');
+    const main = up && up.busy ? 'Хавсаргаж байна…' : name ? esc(name) : 'ТББ-ийн PDF-ийг энд чирж оруулна уу';
+    const sub = up && up.busy ? esc(up.name) : name ? 'Хавсаргасан. Өөр файл бол дахин дарна уу' : 'эсвэл дарж сонгоно · PDF, 4 MB хүртэл';
+    drop = '<label class="drop' + (name && !(up && up.busy) ? ' has' : '') + '" for="rqFile"><input class="vh" type="file" id="rqFile" accept="application/pdf,.pdf"><b>' + main + '</b><span>' + sub + '</span></label>'
+      + (up && up.err ? '<p class="hint err">' + esc(up.err) + '</p>' : '') + '<p class="or">эсвэл</p>';
+  }
+  return '<form class="card" id="reqForm" data-id="' + esc(d.id) + '" novalidate><h3>Материал бэлдүүлэх</h3>'
+    + '<p class="lead">Зөвхөн ТББ-ээ өгөхөд хангалттай. Тусгай зөвшөөрөл, санхүү, ажилтан, гэрээний нотолгоог Claude <a href="' + esc(REG) + '" target="_blank" rel="noopener">баримтын баазаас</a> өөрөө авна.</p>'
+    + drop
+    + '<label for="rqLink">SharePoint холбоос эсвэл файлын нэр</label><input type="text" id="rqLink" placeholder="ж: «Solution requests» дахь ТББ-ийн нэр" value="' + esc(r.tbbLink || '') + '">'
+    + '<details class="more" id="rqMore"' + (S.more ? ' open' : '') + '><summary>Бараа, үнэ, тэмдэглэл нэмэх (заавал биш)</summary>'
+    + '<div class="field"><label for="rqProduct">Санал болгох бараа, брэнд</label><input type="text" id="rqProduct" placeholder="ж: Dahua камер, NVR, LED дэлгэц" value="' + esc(r.product || '') + '"></div>'
+    + '<div class="field"><label for="rqPrice">Үнийн мэдээлэл</label><input type="text" id="rqPrice" placeholder="ж: өртөг дээр 15%, эсвэл үнийн файл SharePoint-д" value="' + esc(r.price || '') + '"><p class="hint">Үнэ өгөхгүй бол үнийн хуваарь хоосон, тэмдэглэгээтэй гарна.</p></div>'
+    + '<div class="field"><label for="rqNote">Тэмдэглэл</label><textarea id="rqNote" rows="3" placeholder="ж: зөвхөн 2-р багцад; түншлэлээр оролцоно">' + esc(r.note || '') + '</textarea></div></details>'
+    + '<button type="submit" class="btn primary big"' + (busy || (up && up.busy) ? ' disabled' : '') + '>' + (busy ? 'Илгээж байна…' : 'Материал бэлдүүлэх') + '</button>'
+    + '<p class="hint">Claude ' + esc(slotText(nextSlot(PREP))) + '-д эхэлж, бэлэн болмогц энд холбоос гарна. ТББ-гүй бол урилгад тулгуурласан checklist, ТББ авах ба MAF-ын хүсэлтийг бэлдэнэ.</p></form>';
+}
+function pkgHTML(d) {
+  const t = d.data, p = t.package || {}, s = t.status;
+  const files = (p.files || []).filter(f => f && safeUrl(f.url)).map(f => '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name || 'Файл') + '</a></li>').join('');
+  const when = [p.preparedAt ? whenText(p.preparedAt) + '-д бэлтгэсэн' : '', s === 'submitted' && t.submittedAt ? whenText(t.submittedAt) + '-д илгээсэн' : ''].filter(Boolean).join(' · ');
+  return '<div class="card ok"><h3>' + (s === 'submitted' ? 'Илгээсэн' : 'Материал бэлэн') + '</h3>'
+    + (when ? '<p class="lead">' + esc(when) + '</p>' : '')
+    + (p.summary ? '<p style="margin:0">' + esc(p.summary) + '</p>' : '')
+    + (safeUrl(p.folderUrl) ? '<a class="btn ink big" href="' + esc(p.folderUrl) + '" target="_blank" rel="noopener">OneDrive хавтас нээх</a>' : '')
+    + (files ? '<ul style="margin-top:12px">' + files + '</ul>' : '')
+    + list('Анхаарах зөрүү', p.gaps) + list('Танд үлдсэн ажил', p.todo)
+    + (s === 'ready' && canWrite !== false ? '<div class="btns"><button type="button" class="btn" data-act="submitted">Илгээсэн гэж тэмдэглэх</button></div>' : '') + '</div>';
+}
+function mainBlock(d) {
+  const t = d.data, s = t.status || 'new', r = t.request || {}, p = t.package || {};
+  if (s === 'requested') return '<div class="card"><h3>Хүсэлт илгээсэн</h3><p class="lead">' + who(r.by) + ' ' + esc(whenText(r.at)) + '-д илгээсэн. Claude ' + esc(slotText(nextSlot(PREP))) + '-д бэлтгэж эхэлнэ.</p>' + reqSummary(r) + (canWrite !== false ? '<div class="btns"><button type="button" class="btn" data-act="cancel">Хүсэлтийг цуцлах</button></div>' : '') + '</div>';
+  if (s === 'preparing') return '<div class="card"><h3>Claude бэлтгэж байна</h3><p class="lead">' + (p.startedAt ? esc(whenText(p.startedAt)) + '-д эхэлсэн. ' : '') + 'Дуусмагц материалын холбоос энд гарна.</p>' + reqSummary(r) + '</div>';
+  if (s === 'ready' || s === 'submitted') return pkgHTML(d);
+  if (s === 'skipped') return '<div class="card"><h3>Оролцохгүй гэж тэмдэглэсэн</h3>' + (t.skipReason ? '<p class="lead">' + esc(t.skipReason) + '</p>' : '') + (canWrite !== false ? '<button type="button" class="btn" data-act="restore">Сэргээх</button>' : '') + '</div>';
+  if (s === 'closed' || expired(t)) return '<div class="card"><h3>Хүлээн авах хугацаа дууссан</h3><p class="lead" style="margin:0">Энэ тендерт материал бэлдүүлэх боломжгүй.</p></div>';
+  return (s === 'needs-info' && p.message ? '<div class="alert"><b>Claude-д дутуу:</b> ' + esc(p.message) + '</div>' : '') + formHTML(d);
+}
+function factsHTML(d) {
+  const t = d.data, c = closeMs(t);
+  const rows = [['Захиалагч', t.buyer], ['Дугаар', t.number], ['Санхүүжилт', t.funding], ['Хаах хугацаа', c != null ? whenText(t.closesAt) + ' (УБ цагаар)' : ''], ['Төсөвт өртөг', t.budget], ['Тендерийн баталгаа', t.bidSecurity], ['Баримт бичиг авах', t.docsHow]]
+    .filter(x => x[1]).map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('');
+  const link = safeUrl(t.url) ? '<dt>Эх сурвалж</dt><dd><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(host(t.url)) + '</a></dd>' : '';
+  const added = t.addedBy ? '<dt>Нэмсэн</dt><dd>' + who(t.addedBy) + (t.addedAt ? ', ' + esc(whenText(t.addedAt)) : '') + '</dd>' : '';
+  return '<section class="sec"><h4>Тендерийн мэдээлэл</h4><dl class="facts">' + rows + link + added + '</dl>'
+    + (t.scope ? '<p>' + esc(t.scope) + '</p>' : '')
+    + (t.qual ? '<p class="hint">Шалгуур: ' + esc(t.qual) + '</p>' : '')
+    + (t.fitNote ? '<p class="hint">Тохирол ' + esc(String(t.fit || '—').toLowerCase()) + ': ' + esc(t.fitNote) + '</p>' : '') + '</section>';
+}
+function aiHTML(d) {
+  const a = d.data.ai;
+  let h = '<section class="sec">';
+  if (a) h += '<h4>AI-ын дүгнэлт: ' + esc(a.verdict) + '</h4>' + list('Шалтгаан', a.reasons) + list('Эрсдэл', a.risks) + list('Бүрдүүлэх, шалгах зүйлс', a.checklist)
+    + '<p class="hint">' + esc(whenText(a.at)) + '-д ' + who(a.by) + ' үнэлүүлсэн. Урилгад тулгуурласан тул ТББ-ийн шаардлагатай тулгаж шалгана.</p>';
+  if (sample && canWrite !== false) {
+    const busy = S.busy[d.id] === 'ai';
+    h += '<div class="btns"><button type="button" class="btn" data-act="ai"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Үнэлж байна…' : a ? 'AI-аар дахин үнэлэх' : 'AI-аар оролцох эсэхийг үнэлэх') + '</button><span class="hint" id="aiMsg" style="margin:0"></span></div>';
+  }
+  return h === '<section class="sec">' ? '' : h + '</section>';
+}
+function minorHTML(d) {
+  if (canWrite === false) return '';
+  const s = d.data.status || 'new';
+  if (S.skipFor === d.id) return '<div class="minor"><input id="skipWhy" type="text" placeholder="Шалтгаан (заавал биш)" aria-label="Оролцохгүй шалтгаан"><button type="button" class="btn" data-act="skipok">Батлах</button><button type="button" class="btn ghost" data-act="skipno">Болих</button></div>';
+  return '<div class="minor">' + (['new','forecast','needs-info'].includes(s) ? '<button type="button" class="btn ghost" data-act="skip">Оролцохгүй</button>' : '') + '<button type="button" class="btn ghost" data-act="edit">Мэдээллийг засах</button></div>';
+}
+
+function snapForm() {
+  const v = {};
+  for (const id of ['rqLink','rqProduct','rqPrice','rqNote','skipWhy']) { const el = document.getElementById(id); if (el) v[id] = el.value; }
+  const a = document.activeElement;
+  return {v, focus: a && a.id && a.closest && a.closest('#dView') ? a.id : null};
+}
+function restoreForm(k) {
+  for (const [id, val] of Object.entries(k.v)) { const el = document.getElementById(id); if (el) el.value = val; }
+  if (k.focus) { const el = document.getElementById(k.focus); if (el) el.focus(); }
+}
+function renderSheet() {
+  if (!dlg.open) return;
+  const editing = S.mode === 'add' || S.mode === 'edit';
+  $('#addView').hidden = !editing; $('#dView').hidden = editing;
+  if (editing) { $('#dHead').innerHTML = '<p>' + (S.mode === 'edit' ? 'Засах' : 'Шинэ тендер') + '</p><h2 id="dTitle">' + (S.mode === 'edit' ? 'Тендерийн мэдээлэл засах' : 'Тендер нэмэх') + '</h2>'; return; }
+  const d = S.docs.find(x => x.id === S.open);
+  if (!d) { dlg.close(); return; }
+  const keep = snapForm();
+  $('#dHead').innerHTML = headHTML(d);
+  $('#dView').innerHTML = mainBlock(d) + factsHTML(d) + aiHTML(d) + minorHTML(d);
+  restoreForm(keep);
+  resolveNames();
+}
+async function resolveNames() {
+  if (!user) return;
+  const els = [...document.querySelectorAll('[data-uid]')];
+  const ids = [...new Set(els.map(e => e.dataset.uid).filter(Boolean))];
+  if (!ids.length) return;
+  try { const ps = await user.profiles(ids); for (const el of els) { const p = ps[el.dataset.uid]; el.textContent = (p && p.name) || 'Хамт олны гишүүн'; } } catch (e) {}
+}
+function render() { renderTabs(); renderBoard(); renderSheet(); renderSync(); }
+
+function showDlg() { if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add('lock'); } }
+function openTender(id, prep) {
+  S.open = id; S.mode = 'view'; S.skipFor = null;
+  showDlg(); renderSheet(); $('#sbody').scrollTop = 0;
+  const z = prep ? (document.getElementById('rqFile') || document.getElementById('rqLink')) : null;
+  (z || $('#dClose')).focus();
+}
+async function write(d, fields) {
+  if (!db) return;
+  S.busy[d.id] = 'w';
+  try { await db.doc('tenders/' + d.id).update(Object.assign({}, fields, {updatedAt: nowIso()})); showNote(''); }
+  catch (e) { showNote(errText(e)); if (e && e.code === 'invalid_argument') canWrite = false; }
+  finally { delete S.busy[d.id]; render(); }
+}
+async function runAI(d) {
+  if (!sample || !db) return;
+  S.busy[d.id] = 'ai'; renderSheet();
+  const t = d.data;
+  const data = {number:t.number, title:t.title, buyer:t.buyer, funding:t.funding, closesAt:t.closesAt, budget:t.budget, bidSecurity:t.bidSecurity, docsHow:t.docsHow, qualification:t.qual, scope:t.scope, fitNote:t.fitNote, announcementText:(t.rawText || '').slice(0, 12000)};
+  const prompt = 'Чи тендерийн шинжээч. Доорх тендерт «Прожект Девелопмент Тотал Солюшн» ХХК оролцох эсэхийг үнэл.\n\nКомпани: ' + PROFILE
+    + '\n\nДүрэм: зөвхөн доорх тендерийн мэдээлэл ба компанийн тодорхойлолтод тулгуурла. Компани борлуулалт, туршлага, ажилтны шаардлагыг хангана гэж бүү таамагла: тендерт ийм шаардлага байвал «гэрээ, акт, санхүүгийн тайлангаар шалгах» гэж бүрдүүлэх зүйлд оруул. Компанид байхгүй баримт үйлдэхийг бүү санал болго; шалгуур хүрэхгүй байж болох бол түншлэл эсвэл туслан гүйцэтгэгчийг дурд.'
+    + '\n\nЗөвхөн нэг JSON объект буцаа, бүх текст монголоор:\n{"verdict":"Оролцох" | "Нөхцөлтэй" | "Оролцохгүй","reasons":[3 хүртэл богино өгүүлбэр],"risks":[3 хүртэл богино өгүүлбэр],"checklist":[8 хүртэл богино зүйл]}\n\nТендер:\n' + JSON.stringify(data);
+  let msg = '';
+  try {
+    const r = await sample.json(prompt, {modelTier: 'default'});
+    const v = r && typeof r.verdict === 'string' && ['Оролцох','Нөхцөлтэй','Оролцохгүй'].includes(r.verdict.trim()) ? r.verdict.trim() : 'Нөхцөлтэй';
+    await db.doc('tenders/' + d.id).update({ai: {verdict: v, reasons: arr(r && r.reasons, 3), risks: arr(r && r.risks, 3), checklist: arr(r && r.checklist, 8), at: nowIso(), by: meId || null}, updatedAt: nowIso()});
+  } catch (e) { msg = e && e.code ? (aiErr(e) || errText(e)) : 'Алдаа гарлаа.'; }
+  finally { delete S.busy[d.id]; renderSheet(); if (msg) { const m = document.getElementById('aiMsg'); if (m) m.textContent = msg; } }
+}
+async function submitReq(form) {
+  const id = form.dataset.id, d = S.docs.find(x => x.id === id);
+  if (!d || !db) return;
+  const val = k => (document.getElementById(k) || {value: ''}).value.trim();
+  const prev = d.data.request || {}, f = S.tbb && S.tbb.id === id ? S.tbb : null;
+  const request = {by: meId || null, at: nowIso(), tbbLink: val('rqLink') || null, tbbAssetId: f ? f.assetId : (prev.tbbAssetId || null), tbbName: f ? f.name : (prev.tbbName || null), product: val('rqProduct') || null, price: val('rqPrice') || null, note: val('rqNote') || null};
+  S.busy[id] = 'req'; renderSheet();
+  try { await db.doc('tenders/' + id).update({status: 'requested', request: request, package: null, updatedAt: nowIso()}); S.tbb = null; showNote(''); }
+  catch (e) { showNote(errText(e)); }
+  finally { delete S.busy[id]; render(); }
+}
+async function takeFile(file) {
+  const id = S.open;
+  if (!file || !assets || !id) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { S.up = {id, err: 'Зөвхөн PDF хавсаргана. Word файлыг SharePoint-д тавиад холбоосыг доор бичнэ үү.'}; renderSheet(); return; }
+  if (file.size > 4 * 1024 * 1024) { S.up = {id, err: 'Файл 4 MB-аас том байна. SharePoint-д тавиад холбоосыг доор бичнэ үү.'}; renderSheet(); return; }
+  S.up = {id, busy: true, name: file.name}; renderSheet();
+  try { const r = await assets.upload(file, {type: 'application/pdf'}); S.tbb = {id, assetId: r.id, name: file.name}; S.up = null; }
+  catch (e) { S.up = {id, err: 'Хавсаргаж чадсангүй. SharePoint холбоосоор илгээнэ үү.'}; }
+  renderSheet();
+}
+
+function openAdd(d) {
+  S.mode = d ? 'edit' : 'add'; S.open = d ? d.id : null; S.parsedDocs = null;
+  const t = d ? d.data : {};
+  const set = (id, v) => { $('#' + id).value = v || ''; };
+  set('fTitle', t.title); set('fNumber', t.number); set('fBuyer', t.buyer); set('fFunding', FUNDS.includes(t.funding) ? t.funding : ''); set('fFit', FITS.includes(t.fit) ? t.fit : '');
+  set('fBudget', t.budget); set('fSecurity', t.bidSecurity); set('fUrl', t.url); set('fDocs', t.docsHow); set('fScope', t.scope); set('fNote', t.fitNote);
+  const c = closeMs(t);
+  if (c != null) { const p = ubParts(c); set('fDate', p.y + '-' + pad(p.m) + '-' + pad(p.d)); set('fTime', pad(p.h) + ':' + pad(p.mi)); } else { set('fDate', ''); set('fTime', ''); }
+  set('fRaw', t.rawText || '');
+  $('#addMsg').textContent = ''; $('#parseMsg').textContent = '';
+  showDlg(); renderSheet(); $('#sbody').scrollTop = 0;
+  (d ? $('#fTitle') : $('#fRaw')).focus();
+}
+async function parseRaw() {
+  const raw = $('#fRaw').value.trim(), msg = $('#parseMsg'), btn = $('#parseBtn');
+  if (!raw) { msg.textContent = 'Урилгын текстийг эхлээд тавина уу.'; return; }
+  if (!sample) return;
+  btn.disabled = true; msg.textContent = 'AI уншиж байна…';
+  const prompt = 'Монгол компанид зориулж тендерийн урилгаас мэдээлэл ялга. Зөвхөн нэг JSON объект буцаа:\n{"number": string|null, "title": string|null, "buyer": string|null, "funding": ' + JSON.stringify(FUNDS) + ' жагсаалтаас нэг утга эсвэл null, "url": текстэд байгаа https холбоос эсвэл null, "closesDate": "YYYY-MM-DD" эсвэл null, "closesTime": "HH:MM" эсвэл null, "budget": string|null, "bidSecurity": string|null, "docsHow": баримт бичгийг хэрхэн авах (нэг өгүүлбэр) эсвэл null, "qualification": гол шалгуурууд (нэг-хоёр өгүүлбэр) эсвэл null, "scope": нэг өгүүлбэр эсвэл null, "fit": "Өндөр" | "Дунд" | "Бага", "fitNote": нэг өгүүлбэр}\n'
+    + 'Дүрэм: текстэд байгаа баримтыг л ашигла, байхгүй бол null. Хаах огноо, цагийг Улаанбаатарын цагаар. Нэр, захиалагчийг текстэд байгаагаар нь, монголоор. Тохирлыг компанийн чиглэлтэй харьцуулж тогтоо.\nКомпани: ' + PROFILE + '\n\nТЕКСТ:\n<<<\n' + raw.slice(0, 20000) + '\n>>>';
+  try {
+    const r = await sample.json(prompt, {modelTier: 'default'}) || {};
+    const str = v => typeof v === 'string' && v.trim() ? v.trim() : '';
+    const put = (id, v) => { if (v) $('#' + id).value = v; };
+    put('fTitle', str(r.title)); put('fNumber', str(r.number)); put('fBuyer', str(r.buyer));
+    if (FUNDS.includes(str(r.funding))) $('#fFunding').value = str(r.funding);
+    if (FITS.includes(str(r.fit))) $('#fFit').value = str(r.fit);
+    put('fUrl', safeUrl(str(r.url)));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str(r.closesDate))) $('#fDate').value = str(r.closesDate);
+    if (/^\d{2}:\d{2}$/.test(str(r.closesTime))) $('#fTime').value = str(r.closesTime);
+    put('fBudget', str(r.budget)); put('fSecurity', str(r.bidSecurity)); put('fDocs', str(r.docsHow)); put('fScope', str(r.scope)); put('fNote', str(r.fitNote));
+    S.parsedDocs = str(r.qualification) || null;
+    msg.textContent = 'Бөглөлөө. Шалгаад «Хадгалах» дарна уу.';
+  } catch (e) { msg.textContent = aiErr(e) || 'Дахин оролдоно уу.'; }
+  finally { btn.disabled = false; }
+}
+async function saveAdd(e) {
+  e.preventDefault();
+  if (!db) return;
+  const v = id => $('#' + id).value.trim(), msg = $('#addMsg');
+  const title = v('fTitle');
+  if (!title) { msg.textContent = 'Тендерийн нэрийг бичнэ үү.'; $('#fTitle').focus(); return; }
+  const url = v('fUrl');
+  if (url && !safeUrl(url)) { msg.textContent = 'Холбоос https://-ээр эхлэх ёстой.'; $('#fUrl').focus(); return; }
+  const date = v('fDate'), time = v('fTime') || '17:00';
+  const closesAt = date ? date + 'T' + time + ':00+08:00' : null;
+  const fields = {number: v('fNumber') || null, title: title, buyer: v('fBuyer') || null, funding: v('fFunding') || null, url: url || null, closesAt: closesAt, budget: v('fBudget') || null, bidSecurity: v('fSecurity') || null, docsHow: v('fDocs') || null, fit: v('fFit') || null, scope: v('fScope') || null, fitNote: v('fNote') || null};
+  if (S.parsedDocs) fields.qual = S.parsedDocs;
+  const raw = $('#fRaw').value.trim();
+  if (raw) fields.rawText = raw.slice(0, 12000);
+  $('#saveBtn').disabled = true; msg.textContent = 'Хадгалж байна…';
+  try {
+    if (S.mode === 'edit') {
+      const cur = S.docs.find(x => x.id === S.open);
+      const extra = cur && cur.data.status === 'forecast' && closesAt ? {status: 'new'} : {};
+      await db.doc('tenders/' + S.open).update(Object.assign(fields, extra, {editedBy: meId || 'manual', editedAt: nowIso(), updatedAt: nowIso()}));
+      S.mode = 'view'; renderSheet();
+    } else {
+      const id = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await db.doc('tenders/' + id).set(Object.assign(fields, {status: closesAt ? 'new' : 'forecast', source: 'Гараар', addedBy: meId || 'manual', addedAt: nowIso(), editedBy: meId || 'manual', updatedAt: nowIso()}));
+      S.tab = closesAt ? 'open' : 'soon'; S.q = ''; $('#q').value = '';
+      dlg.close(); render();
+    }
+  } catch (err) { msg.textContent = errText(err); }
+  finally { $('#saveBtn').disabled = false; }
+}
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; S.q = ''; $('#q').value = ''; renderTabs(); renderBoard(); });
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderTabs(); renderBoard(); });
+$('#board').addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const li = e.target.closest('li.row'); if (!li) return;
+  const b = e.target.closest('[data-act]');
+  openTender(li.dataset.id, !!b && b.dataset.act === 'prep');
+});
+$('#addBtn').addEventListener('click', () => openAdd(null));
+$('#dClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { document.documentElement.classList.remove('lock'); S.open = null; S.mode = null; S.skipFor = null; S.up = null; S.more = false; $('#addForm').reset(); $('#fRaw').value = ''; renderBoard(); });
+$('#addCancel').addEventListener('click', () => { if (S.mode === 'edit') { S.mode = 'view'; renderSheet(); } else dlg.close(); });
+$('#parseBtn').addEventListener('click', parseRaw);
+$('#addForm').addEventListener('submit', saveAdd);
+const view = $('#dView');
+view.addEventListener('submit', e => { if (e.target.id === 'reqForm') { e.preventDefault(); submitReq(e.target); } });
+view.addEventListener('change', e => { if (e.target.id === 'rqFile') { takeFile(e.target.files && e.target.files[0]); e.target.value = ''; } });
+view.addEventListener('toggle', e => { if (e.target.id === 'rqMore') S.more = e.target.open; }, true);
+view.addEventListener('dragover', e => { const z = e.target.closest('.drop'); if (!z) return; e.preventDefault(); z.classList.add('over'); });
+view.addEventListener('dragleave', e => { const z = e.target.closest('.drop'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+view.addEventListener('drop', e => { const z = e.target.closest('.drop'); if (!z) return; e.preventDefault(); z.classList.remove('over'); takeFile(e.dataTransfer && e.dataTransfer.files[0]); });
+view.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const d = S.docs.find(x => x.id === S.open); if (!d) return;
+  const act = b.dataset.act;
+  if (act === 'ai') runAI(d);
+  else if (act === 'cancel') write(d, {status: 'new'});
+  else if (act === 'restore') write(d, {status: 'new', skipReason: null});
+  else if (act === 'submitted') write(d, {status: 'submitted', submittedAt: nowIso(), submittedBy: meId || null});
+  else if (act === 'skip') { S.skipFor = d.id; renderSheet(); const el = document.getElementById('skipWhy'); if (el) el.focus(); }
+  else if (act === 'skipno') { S.skipFor = null; renderSheet(); }
+  else if (act === 'skipok') { const why = (document.getElementById('skipWhy') || {value: ''}).value.trim(); S.skipFor = null; write(d, {status: 'skipped', skipReason: why || null, skippedBy: meId || null, skippedAt: nowIso()}); }
+  else if (act === 'edit') openAdd(d);
+});
+setInterval(() => { renderSync(); renderBoard(); }, 60000);
+
+async function init() {
+  $('#fFunding').innerHTML = '<option value="">—</option>' + FUNDS.map(f => '<option>' + f + '</option>').join('');
+  render();
+  if (!window.claude || !window.claude.use) { S.loaded = true; showNote('Энэ хуудас Claude дотор нээгдэх үед өгөгдөлтэй ажиллана.'); render(); return; }
+  const got = await Promise.all(['db','user','sample','assets'].map(n => window.claude.use(n).catch(() => null)));
+  db = got[0]; user = got[1]; sample = got[2]; assets = got[3];
+  if (user) {
+    try { meId = (await user.me()).id || null; } catch (e) {}
+    try { canWrite = await user.can('data.write'); } catch (e) {}
+  }
+  if (!sample) $('#parseBtn').hidden = true;
+  if (canWrite === false) $('#addBtn').hidden = true;
+  if (!db) { S.loaded = true; showNote('Өгөгдөлд хандах боломжгүй байна. Claude-д нэвтэрсэн эсэхээ шалгана уу.'); render(); return; }
+  loadTimer = setTimeout(() => { if (!S.loaded) { S.loaded = true; showNote('Өгөгдөлд холбогдоход удаж байна. Түр хүлээнэ үү.'); render(); } }, 10000);
+  db.collection('tenders').onSnapshot(snap => {
+    S.docs = snap.docs.map(x => ({id: x.id, data: x.data() || {}}));
+    if (!snap.metadata.fromCache) { clearTimeout(loadTimer); if (!S.loaded || $('#note').textContent.indexOf('удаж') >= 0) showNote(''); S.loaded = true; }
+    else if (S.docs.length) S.loaded = true;
+    render();
+  }, err => { clearTimeout(loadTimer); S.loaded = true; showNote(errText(err)); render(); });
+  db.doc('meta/sync').onSnapshot(s => { S.meta = s.exists ? s.data() : null; renderSync(); }, () => {});
+}
+init();
+}
+</script>
+</body>
+</html>
