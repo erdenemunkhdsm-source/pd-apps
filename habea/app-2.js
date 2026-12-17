@@ -88,7 +88,7 @@ const subHead=t=>`<div class="vh sub"><button type="button" class="ib" data-act=
 const chip=(k,v,t)=>`<button type="button" class="chip ${S.f[k]===v?'on':''}" data-act="f" data-k="${k}" data-v="${v}">${esc(t)}</button>`;
 const sigOk=p=>typeof p==='string'&&p.length<20000&&/^M[0-9 LM]+$/.test(p);
 const sigSvg=p=>sigOk(p)?`<svg class="sig" viewBox="0 0 300 120" role="img" aria-label="Гарын үсэг"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
-const FSU=/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[^\s"'<>\\]+$/;
+const FSU=/^https:\/\/(firebasestorage\.googleapis\.com\/v0\/b\/|tlyodqrfzcnbasvjfsrb\.supabase\.co\/storage\/v1\/object\/public\/habea\/)[^\s"'<>\\]+$/;
 function photoSrc(p){p=obj(p);if(typeof p.u==='string'&&p.u.length<2000&&FSU.test(p.u))return p.u;if(typeof p.a==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(p.a)&&!window.PDRT)return '/_blob/'+p.a;if(typeof p.d==='string'&&p.d.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.d))return p.d;return ''}
 const photosHtml=l=>{const h=arr(l).slice(0,6).map(p=>{const s=photoSrc(p);return s?`<button type="button" class="phb" data-act="zoom" data-src="${esc(s)}" aria-label="Зургийг томруулах"><img src="${esc(s)}" alt="" loading="lazy"></button>`:''}).join('');return h?`<div class="phs big">${h}</div>`:''};
 function riskBadge(h){if(h.kind==='good')return `<span class="rk c1">${ic('check')}</span>`;const r=Number(h.risk),b=band(r);return `<span class="rk ${b?b[1]:'c0'}" title="${b?'Эрсдэл: '+b[0]:'Үнэлээгүй'}">${b?r:'–'}</span>`}

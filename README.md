@@ -7,7 +7,9 @@
 - Тендерийн самбар (демо горим, зохиомол тендер): https://erdenemunkhdsm-source.github.io/pd-apps/tender/
 - Инженерийн сорил, цахилгааны төсөл: https://erdenemunkhdsm-source.github.io/pd-apps/game/#elec
 - Инженерийн сорил, камерын төсөл: https://erdenemunkhdsm-source.github.io/pd-apps/game/#cctv
-- PD ХАБЭА (аюулгүй ажиллагаа, демо горим): https://erdenemunkhdsm-source.github.io/pd-apps/habea/
+- PD ХАБЭА (аюулгүй ажиллагаа, компанийн хувилбар — «Шинэ ажилтны систем»-ийн Supabase, нэвтэрнэ): https://erdenemunkhdsm-source.github.io/pd-apps/habea/
+  - Демо (нэвтрэхгүй, утсанд л хадгална): https://erdenemunkhdsm-source.github.io/pd-apps/habea/demo/
+  - Админы тохиргоо (SQL нэг удаа): https://erdenemunkhdsm-source.github.io/pd-apps/habea/setup.html
 - Шинэ ажилтны гарын авлага: https://erdenemunkhdsm-source.github.io/pd-apps/handbook/
 - Шинэ ажилтны систем (хөтөлбөр, тайлан, карьер, ур чадвар): https://erdenemunkhdsm-source.github.io/pd-apps/ajiltan/
 - PDS Тайлан (талбайн өдрийн тайлан, демо): https://erdenemunkhdsm-source.github.io/pd-apps/report/
