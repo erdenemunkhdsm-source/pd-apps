@@ -190,3 +190,6 @@ table.t .sm{display:none}
   .tl b{font-size:14px}
 }
 @media print{header.top,nav.tabs,.demo,.btn,.btn2,.icon-btn{display:none!important}body{background:#fff}.card{border-color:#ccc}}
+
+/* Гарын авлага: шифрээс тайлсан баримтыг өндрөөр нь сунгаж харуулна */
+.hb-frame{display:block;width:100%;min-height:70vh;border:1px solid var(--line,#e2e0da);border-radius:14px;background:#fff}

@@ -109,6 +109,7 @@
       adminUpdate: function (id, p) { return sb.rpc('admin_update_profile', { p_id: id, p_patch: p }).then(chk); },
       adminSetPassword: function (id, pw) { return sb.rpc('admin_set_password', { p_id: id, p_password: pw }).then(chk); },
       getCode: function () { return sb.rpc('get_signup_code').then(chk); },
+      handbookKey: function () { return sb.rpc('get_handbook_key').then(chk); },
       setCode: function (c) { return sb.rpc('set_signup_code', { p_code: c }).then(chk); },
       resetEmail: function (email) { return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(function (r) { if (r.error) throw r.error; }); },
       newPassword: function (pw) { return sb.auth.updateUser({ password: pw }).then(function (r) { if (r.error) throw r.error; }); },
@@ -214,6 +215,7 @@
         return hash(pw).then(function (h) { db.users.find(function (u) { return u.id === id; }).pw = h; save(); });
       },
       getCode: function () { return Promise.resolve(isHr() ? db.code : null); },
+      handbookKey: function () { return Promise.resolve(null); },
       setCode: function (c) { if (me().role !== 'admin') return fail('forbidden'); db.code = c; save(); return Promise.resolve(); },
       resetEmail: function () { return fail('Демо горимд нууц үг сэргээх имэйл илгээхгүй. Админ нууц үгийг шинэчилнэ.'); },
       newPassword: function (pw) { if (String(pw).length < 6) return fail('weak_password'); return hash(pw).then(function (h) { db.users.find(function (u) { return u.id === db.session; }).pw = h; save(); }); },
@@ -315,7 +317,7 @@
   function lockup(cls) { var t = document.getElementById('lockup'); return t ? t.innerHTML.replace('<svg ', '<svg class="' + (cls || 'lock') + '" role="img" aria-label="Project Development Total Solution LLC" ') : ''; }
   function shell(r, body) {
     var view = r.view;
-    var tabs = [['home', 'Хөтөлбөр', 0], ['career', 'Карьер, ур чадвар', 0]];
+    var tabs = [['home', 'Хөтөлбөр', 0], ['handbook', 'Гарын авлага', 0], ['career', 'Карьер, ур чадвар', 0]];
     var tm = team(); var rv = toReview().length;
     if (tm.length || S.me.role === 'manager') tabs.push(['team', 'Миний баг', S.reports.filter(function (r) { var p = profileOf(r.user_id); return r.status === 'submitted' && p && p.manager_id === S.me.id; }).length]);
     if (isHr()) tabs.push(['hr', 'Хүний нөөц', S.profiles.filter(function (p) { return p.status === 'pending'; }).length]);
@@ -342,6 +344,7 @@
   }
   function viewAuth() {
     var m = S.authMode; var V = S.authVals || {};
+    var hbNote = S.authRoute && S.authRoute.indexOf('#/handbook') === 0 ? '<p class="note" style="margin-bottom:14px">Гарын авлагыг зөвхөн PD Solutions-ийн ажилтан нэвтэрч уншина.</p>' : '';
     var av = function (n) { return esc(V[n] || ''); };
     var form;
     if (m === 'register') {
@@ -367,7 +370,7 @@
         '<p style="margin-top:10px"><button type="button" class="link" data-act="mode" data-mode="forgot">Нууц үгээ мартсан уу?</button></p></form>';
     }
     return '<div class="auth"><div class="brand">' + lockup() + '<div><h1>Шинэ ажилтны систем</h1><p class="mut">Хөтөлбөр, тайлан, карьерын зам нэг дор.</p></div></div>' +
-      (DEMO ? '<p class="note warn" style="margin-bottom:14px">Демо горим: мэдээлэл зөвхөн энэ төхөөрөмжид хадгалагдана.</p>' : '') +
+      (DEMO ? '<p class="note warn" style="margin-bottom:14px">Демо горим: мэдээлэл зөвхөн энэ төхөөрөмжид хадгалагдана.</p>' : '') + hbNote +
       (m !== 'forgot' ? '<div class="seg" role="group" aria-label="Нэвтрэх эсвэл бүртгүүлэх"><button type="button" data-act="mode" data-mode="login" aria-pressed="' + (m === 'login') + '">Нэвтрэх</button><button type="button" data-act="mode" data-mode="register" aria-pressed="' + (m === 'register') + '">Бүртгүүлэх</button></div>' : '<h2 style="margin-bottom:10px">Нууц үг сэргээх</h2>') +
       (S.authErr ? '<div class="err" role="alert">' + esc(S.authErr) + '</div>' : '') + form +
       '<p class="small" style="margin-top:18px"><a href="#/home' + (S.guestUnit ? '/' + esc(S.guestUnit) : '') + '">Бүртгэлгүйгээр хөтөлбөрийг үзэх</a></p></div>';
@@ -409,7 +412,7 @@
 
   // ------------------------------------------------------------------ зочин (нэвтрээгүй, QR-ээр орсон)
   function guestShell(r, body) {
-    var tabs = [['home', 'Хөтөлбөр'], ['career', 'Карьер, ур чадвар']];
+    var tabs = [['home', 'Хөтөлбөр'], ['handbook', 'Гарын авлага'], ['career', 'Карьер, ур чадвар']];
     return '<header class="top"><div class="wrap">' + lockup() + '<span class="appname">Шинэ ажилтны систем</span><span class="spacer"></span>' +
       '<a class="btn2" style="min-height:40px;padding:0 14px" href="#/login">Нэвтрэх</a></div></header>' +
       '<nav class="tabs" aria-label="Цэс"><div class="wrap">' + tabs.map(function (t) {
@@ -731,6 +734,70 @@
     t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t);
     clearTimeout(flashTimer); flashTimer = setTimeout(function () { t.remove(); }, bad ? 5000 : 2600);
   }
+  // ------------------------------------------------------------------ гарын авлага (зөвхөн нэвтэрсэн ажилтанд)
+  // handbook.enc нь AES-GCM-ээр шифрлэгдсэн; түлхүүрийг нэвтэрсэн ажилтанд Supabase (get_handbook_key) өгнө.
+  var HB_VER = '20261217';
+  var HB = { html: null, loading: null };
+  function b64bytes(str) { var bin = atob(str); var a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  function loadHandbook() {
+    if (HB.html) return Promise.resolve(HB.html);
+    if (HB.loading) return HB.loading;
+    HB.loading = Promise.all([
+      api.handbookKey(),
+      fetch('handbook.enc?v=' + HB_VER).then(function (r) { if (!r.ok) throw new Error('handbook_file ' + r.status); return r.arrayBuffer(); })
+    ]).then(function (x) {
+      if (!x[0]) throw new Error('no_key');
+      return crypto.subtle.importKey('raw', b64bytes(x[0]), 'AES-GCM', false, ['decrypt']).then(function (k) {
+        var buf = new Uint8Array(x[1]);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+      });
+    }).then(function (plain) {
+      HB.html = new TextDecoder().decode(plain).replace('<head>', '<head><base target="_blank">');
+      return HB.html;
+    }).catch(function (e) { HB.loading = null; throw e; });
+    return HB.loading;
+  }
+  function viewHandbook() {
+    return '<div class="row between" style="gap:10px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Шинэ ажилтны гарын авлага</h2>' +
+      '<button class="btn2" data-act="hbprint">Хэвлэх</button></div>' +
+      '<p class="mut small" style="margin:0 0 14px">Зөвхөн PD Solutions-ийн ажилтанд зориулсан. Гадны хүнд бүү дамжуулаарай.</p>' +
+      '<div id="hb-view"><p class="mut">Ачаалж байна…</p></div>';
+  }
+  function mountHandbook() {
+    loadHandbook().then(function (html) {
+      var box = document.getElementById('hb-view');
+      if (!box || box.querySelector('iframe')) return;
+      var f = document.createElement('iframe');
+      f.className = 'hb-frame';
+      f.title = 'Шинэ ажилтны гарын авлага';
+      f.addEventListener('load', function () {
+        try {
+          var d = f.contentDocument;
+          var fit = function () { f.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 'px'; };
+          fit(); setTimeout(fit, 300); setTimeout(fit, 1500);
+          if (window.ResizeObserver) new ResizeObserver(fit).observe(d.body);
+          d.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href^="#"]');
+            if (!a) return;
+            e.preventDefault();
+            var id = decodeURIComponent(a.getAttribute('href').slice(1));
+            var t = id ? d.getElementById(id) : null;
+            window.scrollTo(0, t ? f.getBoundingClientRect().top + window.scrollY + t.getBoundingClientRect().top - 70 : 0);
+          });
+        } catch (err) { f.style.height = '80vh'; }
+      });
+      f.srcdoc = html;
+      box.innerHTML = '';
+      box.appendChild(f);
+    }).catch(function (e) {
+      var box = document.getElementById('hb-view'); if (!box) return;
+      var m = String((e && (e.message || e.code)) || e);
+      box.innerHTML = '<p class="note warn">' + (/no_key|get_handbook_key|schema cache|PGRST|function/i.test(m)
+        ? 'Гарын авлага нээгдсэнгүй: админ Supabase-д гарын авлагын тохиргоог хийгээгүй байна.'
+        : 'Гарын авлагыг ачаалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.') + '</p>';
+    });
+  }
+
   function route() { var h = location.hash.replace(/^#\/?/, ''); var p = h.split('/'); return { view: p[0] || 'home', a: p[1], b: p[2] }; }
   var lastRoute = null; // эхний зурахад details-ийн анхны нээлттэй төлөвийг хадгална
   function render() {
@@ -756,6 +823,7 @@
       case 'home': body = viewHome(); break;
       case 'report': body = viewReport(r.a, r.b); break;
       case 'career': body = viewCareer(r.a); break;
+      case 'handbook': body = viewHandbook(); break;
       case 'team': body = viewTeam(); break;
       case 'person': body = viewPerson(r.a); break;
       case 'hr': body = isHr() ? viewHR() : notFound(); break;
@@ -771,6 +839,7 @@
     lastRoute = key;
     var cf = document.querySelector('[data-form="calc"]'); if (cf) updateCalc(cf, 'c_', 'calc-result');
     var af = document.querySelector('[data-form="assess"]'); if (af) updateCalc(af, 'a_', 'assess-result');
+    if (r.view === 'handbook' && S.me) mountHandbook();
     if (r.view === 'hr' && S.code == null) api.getCode().then(function (c) { S.code = c == null ? '' : c; var el = document.querySelector('[data-form="code"] [name=code]'); if (el) el.value = S.code; }).catch(function () {});
   }
   function refresh() { return loadAll().then(render); }
@@ -789,6 +858,7 @@
     }
     else if (act === 'logout') { api.signOut().then(function () { S.uid = null; S.me = null; S.code = null; S.authMode = 'login'; S.authErr = ''; S.authVals = null; location.hash = ''; render(); }); }
     else if (act === 'fam') { location.hash = '#/career/' + t.dataset.fam; }
+    else if (act === 'hbprint') { var hf = document.querySelector('.hb-frame'); if (hf && hf.contentWindow) hf.contentWindow.print(); }
     else if (act === 'csv') { exportCsv(); }
     else if (act === 'seed' && api.seed) { api.seed().then(refresh).then(function () { toast('Жишээ ажилтан нэмлээ: «Миний баг», «Хүний нөөц» хэсгийг үзээрэй'); }); }
     else if (act === 'demoreset' && api.reset) { if (window.confirm('Демо өгөгдлийг бүрэн устгах уу?')) { api.reset(); location.hash = ''; location.reload(); } }
